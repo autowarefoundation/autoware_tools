@@ -18,8 +18,7 @@
 #include <autoware_utils_geometry/geometry.hpp>
 #include <autoware_utils_math/constants.hpp>
 #include <autoware_utils_math/normalization.hpp>
-
-#include <tf2/utils.h>
+#include <tf2/utils.hpp>
 
 // ToDo (kminoda): Replace these functions with the one from autoware_universe_utils.
 // Currently these functions are declared here since this tool has to be compatible with older

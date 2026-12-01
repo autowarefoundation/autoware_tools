@@ -18,7 +18,7 @@
 #define PITCH_CHECKER__PITCH_CHECKER_HPP_
 
 #include "rclcpp/rclcpp.hpp"
-#include "tf2/utils.h"
+#include "tf2/utils.hpp"
 
 #include "geometry_msgs/msg/transform_stamped.hpp"
 #include "std_msgs/msg/bool.hpp"

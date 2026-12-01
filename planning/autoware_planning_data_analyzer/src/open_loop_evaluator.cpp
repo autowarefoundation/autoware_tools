@@ -28,6 +28,7 @@
 #include <rclcpp/duration.hpp>
 #include <rclcpp/serialization.hpp>
 #include <rosbag2_cpp/reader.hpp>
+#include <tf2/utils.hpp>
 
 #include <geometry_msgs/msg/transform_stamped.hpp>
 #include <std_msgs/msg/bool.hpp>
@@ -36,8 +37,6 @@
 #include <std_msgs/msg/string.hpp>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
 #include <tf2_msgs/msg/tf_message.hpp>
-
-#include <tf2/utils.h>
 
 #include <algorithm>
 #include <atomic>
