@@ -83,8 +83,6 @@ MetricsVisualizePanel::MetricsVisualizePanel(QWidget * parent)
 
 void MetricsVisualizePanel::onInitialize()
 {
-  using std::placeholders::_1;
-
   raw_node_ = this->getDisplayContext()->getRosNodeAbstraction().lock()->get_raw_node();
 
   for (const auto & topic_name : topics_) {
