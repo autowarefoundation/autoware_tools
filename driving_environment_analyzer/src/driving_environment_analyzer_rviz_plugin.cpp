@@ -29,7 +29,7 @@ void set_format_time(QLabel * label, double time)
   char buffer[128];
   auto seconds = static_cast<time_t>(time);
   strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", localtime(&seconds));
-  label->setText(QString(buffer) + QString::number((time - seconds), 'f', 3).rightRef(4));
+  label->setText(QString(buffer) + QString::number((time - seconds), 'f', 3).right(4));
 }
 }  // namespace
 

@@ -15,13 +15,19 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rviz2 REQUIRED)
 find_package(pluginlib REQUIRED)
-find_package(Qt5 REQUIRED COMPONENTS Widgets Core Gui)
+find_package(rviz_common REQUIRED)
+# Use the Qt version of rviz_common. RViz cannot load a plugin built with another Qt version.
+if(Qt6_FOUND)
+  set(QT_VERSION_MAJOR 6)
+else()
+  set(QT_VERSION_MAJOR 5)
+endif()
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Core Gui)
 find_package(geometry_msgs REQUIRED)
 find_package(autoware_adapi_v1_msgs REQUIRED)
-find_package(rviz_common REQUIRED)
 
 set(CMAKE_AUTOMOC ON)
-qt5_wrap_cpp(MOC_FILES
+qt_wrap_cpp(MOC_FILES
   include/route_history/rviz_panel.hpp
 )
 

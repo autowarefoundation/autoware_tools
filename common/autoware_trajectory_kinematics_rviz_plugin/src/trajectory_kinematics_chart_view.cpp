@@ -93,14 +93,13 @@ size_t nearestPointIndexForSeries(const TrajectorySeriesData & s, AxisId x_axis,
   return nearestPointIndexLinear(s, x_axis, x_target);
 }
 
-QtCharts::QLineSeries * firstDataLineSeries(
-  QtCharts::QChart * ch, const QtCharts::QLineSeries * crosshair)
+QLineSeries * firstDataLineSeries(QChart * ch, const QLineSeries * crosshair)
 {
   if (ch == nullptr) {
     return nullptr;
   }
-  for (QtCharts::QAbstractSeries * ser : ch->series()) {
-    auto * ls = qobject_cast<QtCharts::QLineSeries *>(ser);
+  for (QAbstractSeries * ser : ch->series()) {
+    auto * ls = qobject_cast<QLineSeries *>(ser);
     if (ls == nullptr || ls == crosshair) {
       continue;
     }
@@ -114,11 +113,10 @@ constexpr double kTooltipSameXEps = 1e-7;
 
 }  // namespace
 
-TrajectoryKinematicsChartView::TrajectoryKinematicsChartView(QWidget * parent)
-: QtCharts::QChartView(parent)
+TrajectoryKinematicsChartView::TrajectoryKinematicsChartView(QWidget * parent) : QChartView(parent)
 {
   setMouseTracking(true);
-  setRubberBand(QtCharts::QChartView::NoRubberBand);
+  setRubberBand(QChartView::NoRubberBand);
 
   const auto & pal = style::default_colors;
   setStyleSheet(QStringLiteral(
@@ -135,7 +133,7 @@ TrajectoryKinematicsChartView::TrajectoryKinematicsChartView(QWidget * parent)
                   .arg(QString::fromStdString(pal.outline_variant)));
 }
 
-void TrajectoryKinematicsChartView::setCrosshairSeries(QtCharts::QLineSeries * series)
+void TrajectoryKinematicsChartView::setCrosshairSeries(QLineSeries * series)
 {
   crosshair_series_ = series;
 }
@@ -152,7 +150,7 @@ void TrajectoryKinematicsChartView::setHoverSeriesData(
 
 void TrajectoryKinematicsChartView::mouseMoveEvent(QMouseEvent * event)
 {
-  QtCharts::QChartView::mouseMoveEvent(event);
+  QChartView::mouseMoveEvent(event);
 
   auto * ch = chart();
   if (hover_series_.empty() || ch == nullptr) {
@@ -196,8 +194,8 @@ void TrajectoryKinematicsChartView::mouseMoveEvent(QMouseEvent * event)
     return;
   }
 
-  const QList<QtCharts::QAbstractAxis *> vaxes = ch->axes(Qt::Vertical);
-  auto * ay = qobject_cast<QtCharts::QValueAxis *>(vaxes.isEmpty() ? nullptr : vaxes.first());
+  const QList<QAbstractAxis *> vaxes = ch->axes(Qt::Vertical);
+  auto * ay = qobject_cast<QValueAxis *>(vaxes.isEmpty() ? nullptr : vaxes.first());
   if (crosshair_series_ && ay != nullptr) {
     const double y_lo = ay->min();
     const double y_hi = ay->max();
@@ -269,7 +267,7 @@ void TrajectoryKinematicsChartView::leaveEvent(QEvent * event)
   if (crosshair_series_) {
     crosshair_series_->clear();
   }
-  QtCharts::QChartView::leaveEvent(event);
+  QChartView::leaveEvent(event);
 }
 
 }  // namespace autoware::visualization::trajectory_kinematics_rviz_plugin

@@ -12,7 +12,7 @@
   <depend>autoware_adapi_v1_msgs</depend>
   <depend>geometry_msgs</depend>
   <depend>pluginlib</depend>
-  <depend>qtbase5-dev</depend>
+  <depend>qt-base-dev</depend>
   <depend>rclcpp</depend>
   <depend>rviz2</depend>
   <depend>rviz_common</depend>
