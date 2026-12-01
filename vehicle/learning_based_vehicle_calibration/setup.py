@@ -27,7 +27,7 @@ setup(
     maintainer_email="cristian@pixmovingt.net",
     description="Black box model of longitudinal dynamics",
     license="Apache License 2.0",
-    tests_require=["pytest"],
+    extras_require={"test": ["pytest"]},
     entry_points={
         "console_scripts": [],
     },

@@ -38,7 +38,7 @@ setup(
     maintainer_email="shpark@morai.ai",
     description="TODO: Package description",
     license="TODO: License declaration",
-    tests_require=["pytest"],
+    extras_require={"test": ["pytest"]},
     entry_points={
         "console_scripts": [
             # Client
