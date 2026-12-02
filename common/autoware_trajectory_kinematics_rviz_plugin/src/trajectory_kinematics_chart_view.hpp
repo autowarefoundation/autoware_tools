@@ -28,13 +28,18 @@
 namespace autoware::visualization::trajectory_kinematics_rviz_plugin
 {
 
+// Qt 6 moved the Qt Charts classes from the QtCharts namespace to the global namespace.
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+QT_CHARTS_USE_NAMESPACE
+#endif
+
 /// @brief Qt Charts view with a vertical crosshair and a multi-series HTML tooltip at the pointer
 /// X.
 ///
 /// Maps mouse position to plot coordinates via QChart::mapToValue(), finds the nearest sample per
 /// series along the current X axis (binary search when that axis is monotonic in point order), and
 /// throttles tooltip updates to reduce overhead during motion.
-class TrajectoryKinematicsChartView : public QtCharts::QChartView
+class TrajectoryKinematicsChartView : public QChartView
 {
   Q_OBJECT
 
@@ -43,7 +48,7 @@ public:
   explicit TrajectoryKinematicsChartView(QWidget * parent = nullptr);
 
   /// @brief Registers the dedicated line series drawn as the vertical crosshair (updated on hover).
-  void setCrosshairSeries(QtCharts::QLineSeries * series);
+  void setCrosshairSeries(QLineSeries * series);
 
   /// @brief Supplies the trajectories and colors used for tooltip content and nearest-point lookup.
   /// @param series Same trajectories currently plotted (order matches `colors`).
@@ -68,7 +73,7 @@ private:
   AxisId x_axis_{AxisId::TIME_FROM_START};
   AxisId y_axis_{AxisId::LONGITUDINAL_VELOCITY};
 
-  QPointer<QtCharts::QLineSeries> crosshair_series_;
+  QPointer<QLineSeries> crosshair_series_;
 
   QElapsedTimer tooltip_rate_timer_;
   double last_tooltip_x_{0.0};

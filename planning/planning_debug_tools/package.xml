@@ -31,11 +31,11 @@
   <depend>autoware_utils_math</depend>
   <depend>autoware_utils_visualization</depend>
   <depend>geometry_msgs</depend>
-  <depend>libqt5-core</depend>
-  <depend>libqt5-gui</depend>
-  <depend>libqt5-widgets</depend>
+  <depend>libqtcore</depend>
+  <depend>libqtgui</depend>
+  <depend>libqtwidgets</depend>
   <depend>nav_msgs</depend>
-  <depend>qtbase5-dev</depend>
+  <depend>qt-base-dev</depend>
   <depend>rclcpp</depend>
   <depend>rclcpp_components</depend>
   <depend>rosbag2_cpp</depend>

@@ -42,7 +42,7 @@ namespace autoware::visualization::trajectory_kinematics_rviz_plugin
 namespace
 {
 
-void applyAxisTheme(QtCharts::QValueAxis * axis, const style::MaterialColors & pal)
+void applyAxisTheme(QValueAxis * axis, const style::MaterialColors & pal)
 {
   const QColor fg = style::hexToQColor(pal.on_surface_variant);
   const QColor title = style::hexToQColor(pal.on_surface);
@@ -52,7 +52,7 @@ void applyAxisTheme(QtCharts::QValueAxis * axis, const style::MaterialColors & p
   axis->setGridLineColor(style::hexToQColor(pal.surface_container_high));
 }
 
-void applyChartTheme(QtCharts::QChart * chart, const style::MaterialColors & pal)
+void applyChartTheme(QChart * chart, const style::MaterialColors & pal)
 {
   chart->setBackgroundRoundness(6);
   chart->setMargins(QMargins(8, 8, 8, 8));
@@ -63,7 +63,7 @@ void applyChartTheme(QtCharts::QChart * chart, const style::MaterialColors & pal
   chart->legend()->setBrush(QBrush(style::hexToQColor(pal.surface_container_low)));
 }
 
-void applyChartFonts(QtCharts::QChart * chart, QtCharts::QValueAxis * ax, QtCharts::QValueAxis * ay)
+void applyChartFonts(QChart * chart, QValueAxis * ax, QValueAxis * ay)
 {
   const QFont base = makePanelUiFont();
 
@@ -167,8 +167,8 @@ TrajectoryKinematicsPlotWidget::TrajectoryKinematicsPlotWidget(QWidget * parent)
 }
 
 void TrajectoryKinematicsPlotWidget::applyAxisRanges(
-  QtCharts::QValueAxis * ax, QtCharts::QValueAxis * ay, double xmin, double xmax, double ymin,
-  double ymax, const PlotAxisRangeOptions & range_opts) const
+  QValueAxis * ax, QValueAxis * ay, double xmin, double xmax, double ymin, double ymax,
+  const PlotAxisRangeOptions & range_opts) const
 {
   if (range_opts.lock_x && range_opts.x_max > range_opts.x_min) {
     ax->setRange(range_opts.x_min, range_opts.x_max);
@@ -245,9 +245,9 @@ void TrajectoryKinematicsPlotWidget::rebuildChart(
   x_axis_ptr_ = nullptr;
   y_axis_ptr_ = nullptr;
 
-  QtCharts::QChart * old_chart = chart_view_->chart();
+  QChart * old_chart = chart_view_->chart();
 
-  auto * chart = new QtCharts::QChart();
+  auto * chart = new QChart();
   chart->legend()->setVisible(true);
   chart->setTitle("Trajectory kinematics");
   applyChartTheme(chart, pal);
@@ -259,7 +259,7 @@ void TrajectoryKinematicsPlotWidget::rebuildChart(
 
   for (size_t si = 0; si < series.size(); ++si) {
     const auto & s = series[si];
-    auto * ls = new QtCharts::QLineSeries();
+    auto * ls = new QLineSeries();
     ls->setName(QString::fromStdString(s.label));
     const QColor col = si < colors.size() ? colors[si] : QColor(139, 208, 240);
     ls->setColor(col);
@@ -280,13 +280,13 @@ void TrajectoryKinematicsPlotWidget::rebuildChart(
     data_line_series_.push_back(ls);
   }
 
-  auto * crosshair = new QtCharts::QLineSeries();
+  auto * crosshair = new QLineSeries();
   crosshair->setName(QString());
   crosshair->setPen(QPen(QColor(255, 255, 255, 210), 1.5, Qt::SolidLine));
   chart->addSeries(crosshair);
   crosshair_series_ = crosshair;
 
-  auto * ax = new QtCharts::QValueAxis();
+  auto * ax = new QValueAxis();
   ax->setTitleText(QStringLiteral("%1 [%2]")
                      .arg(QString::fromUtf8(axisLabel(x_axis)))
                      .arg(QString::fromUtf8(axisUnit(x_axis))));
@@ -294,7 +294,7 @@ void TrajectoryKinematicsPlotWidget::rebuildChart(
   applyAxisTheme(ax, pal);
   x_axis_ptr_ = ax;
 
-  auto * ay = new QtCharts::QValueAxis();
+  auto * ay = new QValueAxis();
   ay->setTitleText(QStringLiteral("%1 [%2]")
                      .arg(QString::fromUtf8(axisLabel(y_axis)))
                      .arg(QString::fromUtf8(axisUnit(y_axis))));
@@ -324,11 +324,11 @@ void TrajectoryKinematicsPlotWidget::rebuildChart(
   chart_view_->setChart(chart);
   chart_view_->setCrosshairSeries(crosshair);
   chart_view_->setHoverSeriesData(series, colors, x_axis, y_axis);
-  for (QtCharts::QLegendMarker * m : chart->legend()->markers(crosshair)) {
+  for (QLegendMarker * m : chart->legend()->markers(crosshair)) {
     m->setVisible(false);
   }
 
-  std::unique_ptr<QtCharts::QChart> dispose_previous(old_chart);
+  std::unique_ptr<QChart> dispose_previous(old_chart);
 
   last_legend_structure_key_ = buildLegendStructureKey(series, colors, x_axis, y_axis);
 }

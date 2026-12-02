@@ -53,7 +53,11 @@ public:
   virtual void activate();
   virtual void deactivate();
   virtual int processMouseEvent(rviz_common::ViewportMouseEvent & event);
+#ifdef RVIZ_COMMON_CHRONO_UPDATE
+  virtual void update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt);
+#else
   virtual void update(float wall_dt, float ros_dt);
+#endif
 
   rclcpp::Node::SharedPtr nh_;
   rclcpp::Publisher<geometry_msgs::msg::PolygonStamped>::SharedPtr polygon_pub_;

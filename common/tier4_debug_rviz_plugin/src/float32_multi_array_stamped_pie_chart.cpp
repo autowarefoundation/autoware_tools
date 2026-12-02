@@ -166,8 +166,14 @@ void Float32MultiArrayStampedPieChartDisplay::onInitialize()
   overlay_->hide();
 }
 
+#ifdef RVIZ_COMMON_CHRONO_UPDATE
+void Float32MultiArrayStampedPieChartDisplay::update(
+  [[maybe_unused]] std::chrono::nanoseconds wall_dt,
+  [[maybe_unused]] std::chrono::nanoseconds ros_dt)
+#else
 void Float32MultiArrayStampedPieChartDisplay::update(
   [[maybe_unused]] float wall_dt, [[maybe_unused]] float ros_dt)
+#endif
 {
   if (update_required_) {
     update_required_ = false;

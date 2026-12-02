@@ -89,7 +89,11 @@ protected:
   virtual void processMessage(
     const autoware_internal_debug_msgs::msg::Float32MultiArrayStamped::ConstSharedPtr msg);
   virtual void drawPlot(double val);
+#ifdef RVIZ_COMMON_CHRONO_UPDATE
+  virtual void update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt);
+#else
   virtual void update(float wall_dt, float ros_dt);
+#endif
   // properties
   rviz_common::properties::StringProperty * update_topic_property_;
   rviz_common::properties::IntProperty * data_index_property_;

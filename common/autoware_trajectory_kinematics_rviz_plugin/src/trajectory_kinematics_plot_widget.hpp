@@ -20,15 +20,11 @@
 
 #include <QColor>
 #include <QWidget>
+#include <QtCharts/QLineSeries>
+#include <QtCharts/QValueAxis>
 
 #include <string>
 #include <vector>
-
-namespace QtCharts
-{
-class QLineSeries;
-class QValueAxis;
-}  // namespace QtCharts
 
 namespace autoware::visualization::trajectory_kinematics_rviz_plugin
 {
@@ -74,16 +70,16 @@ private:
   /// @brief Sets axis ranges from `range_opts` when locked; otherwise uses data min/max with
   /// padding (or defaults if empty/invalid).
   void applyAxisRanges(
-    QtCharts::QValueAxis * ax, QtCharts::QValueAxis * ay, double xmin, double xmax, double ymin,
-    double ymax, const PlotAxisRangeOptions & range_opts) const;
+    QValueAxis * ax, QValueAxis * ay, double xmin, double xmax, double ymin, double ymax,
+    const PlotAxisRangeOptions & range_opts) const;
 
   TrajectoryKinematicsChartView * chart_view_{nullptr};
 
   std::string last_legend_structure_key_;
-  std::vector<QtCharts::QLineSeries *> data_line_series_;
-  QtCharts::QLineSeries * crosshair_series_{nullptr};
-  QtCharts::QValueAxis * x_axis_ptr_{nullptr};
-  QtCharts::QValueAxis * y_axis_ptr_{nullptr};
+  std::vector<QLineSeries *> data_line_series_;
+  QLineSeries * crosshair_series_{nullptr};
+  QValueAxis * x_axis_ptr_{nullptr};
+  QValueAxis * y_axis_ptr_{nullptr};
 };
 
 }  // namespace autoware::visualization::trajectory_kinematics_rviz_plugin

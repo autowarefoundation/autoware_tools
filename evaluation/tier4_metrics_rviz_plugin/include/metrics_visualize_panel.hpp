@@ -50,9 +50,12 @@ namespace rviz_plugins
 using diagnostic_msgs::msg::DiagnosticArray;
 using diagnostic_msgs::msg::DiagnosticStatus;
 using diagnostic_msgs::msg::KeyValue;
+// Qt 6 moved the Qt Charts classes from the QtCharts namespace to the global namespace.
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 using QtCharts::QChart;
 using QtCharts::QChartView;
 using QtCharts::QLineSeries;
+#endif
 
 struct Metric
 {

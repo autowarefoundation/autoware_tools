@@ -17,7 +17,6 @@
 
 // Qt
 #include <QApplication>
-#include <QDesktopWidget>
 #include <QDir>
 #include <QFileDialog>
 #include <QHBoxLayout>
