@@ -16,7 +16,7 @@
 
 #include "calibration_adapter/calibration_adapter_node.hpp"
 
-#include <tf2/utils.h>
+#include <tf2/utils.hpp>
 
 #include <limits>
 #include <memory>

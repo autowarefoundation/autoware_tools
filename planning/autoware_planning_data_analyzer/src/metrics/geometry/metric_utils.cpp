@@ -15,10 +15,9 @@
 #include "metric_utils.hpp"
 
 #include <autoware_utils_uuid/uuid_helper.hpp>
+#include <tf2/utils.hpp>
 
 #include <boost/geometry.hpp>
-
-#include <tf2/utils.h>
 
 #include <algorithm>
 #include <cmath>

@@ -15,6 +15,7 @@
 #ifndef AUTOMATIC_GOAL_SENDER_HPP_
 #define AUTOMATIC_GOAL_SENDER_HPP_
 #include <rclcpp/rclcpp.hpp>
+#include <tf2/utils.hpp>
 
 #include <autoware_adapi_v1_msgs/msg/operation_mode_state.hpp>
 #include <autoware_adapi_v1_msgs/msg/route_state.hpp>
@@ -24,7 +25,6 @@
 #include <geometry_msgs/msg/pose_stamped.hpp>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
 
-#include <tf2/utils.h>
 #include <yaml-cpp/yaml.h>
 
 #include <chrono>

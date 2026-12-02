@@ -17,9 +17,8 @@
 #include "rclcpp/rclcpp.hpp"
 
 #include <autoware_utils_geometry/geometry.hpp>
-
-#include <tf2/LinearMath/Quaternion.h>
-#include <tf2/utils.h>
+#include <tf2/LinearMath/Quaternion.hpp>
+#include <tf2/utils.hpp>
 
 #include <iostream>
 #include <vector>
