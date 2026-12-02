@@ -26,6 +26,7 @@
 #include <geometry_msgs/msg/twist.hpp>
 #include <unique_identifier_msgs/msg/uuid.hpp>
 
+#include <boost/container_hash/hash.hpp>
 #include <boost/uuid/uuid_hash.hpp>
 
 #include <cstddef>

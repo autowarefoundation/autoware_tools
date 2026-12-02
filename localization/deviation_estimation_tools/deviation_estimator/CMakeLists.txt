@@ -3,6 +3,7 @@ project(deviation_estimator)
 
 find_package(autoware_cmake REQUIRED)
 autoware_package()
+find_package(fmt REQUIRED)
 
 ament_auto_add_library(deviation_estimator_lib SHARED
   src/deviation_estimator.cpp
@@ -12,6 +13,7 @@ ament_auto_add_library(deviation_estimator_lib SHARED
   src/logger.cpp
   src/validation_module.cpp
 )
+target_link_libraries(deviation_estimator_lib fmt::fmt)
 
 # as a ros2 node
 ament_auto_add_executable(deviation_estimator src/deviation_estimator_node.cpp)
