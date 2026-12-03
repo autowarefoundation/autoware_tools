@@ -118,6 +118,76 @@ class Timeline:
 
 
 @dataclass(frozen=True)
+class PlaybackSegment:
+    first: int
+    last: int
+    speed: float
+    skipped_before: int = 0
+
+
+def playback_schedule(
+    config: Config, timeline: Timeline, skip_inactive_over_s: float | None = None
+) -> tuple[list[PlaybackSegment], list[tuple[int, int]]]:
+    """Return source frame spans and removed gaps for final composition."""
+    boundaries = []
+    cursor = 0
+    for event in config.events:
+        first, last = timeline.first_frame(event.start), timeline.first_frame(event.end)
+        if first < cursor:
+            raise ValueError("Event intervals overlap on the 30 FPS grid")
+        if first > cursor:
+            boundaries.append((cursor, first, config.default_speed))
+        if last > first:
+            boundaries.append((first, last, event.speed))
+        else:
+            LOG.warning("Event shorter than one frame omitted: %d..%d", event.start, event.end)
+        cursor = last
+    if cursor < timeline.count:
+        boundaries.append((cursor, timeline.count, config.default_speed))
+
+    retained = [(0, timeline.count)]
+    if skip_inactive_over_s is not None:
+        if config.activation_events is None:
+            raise ValueError("--skip-inactive-over-s requires event_detection in the plot config")
+        if not config.activation_events:
+            raise ValueError("--skip-inactive-over-s found no MPPI activations in this recording")
+        threshold_ns = round(skip_inactive_over_s * NSEC)
+        retained = []
+        previous_end_ns = timeline.start
+        for event in config.activation_events:
+            first = timeline.first_frame(event.start)
+            last = min(timeline.count, max(first + 1, timeline.first_frame(event.end)))
+            if not retained:
+                retained.append(
+                    (0 if event.start - timeline.start <= threshold_ns else first, last)
+                )
+            elif event.start - previous_end_ns <= threshold_ns:
+                retained[-1] = (retained[-1][0], max(last, retained[-1][1]))
+            else:
+                retained.append((first, last))
+            previous_end_ns = max(previous_end_ns, event.end)
+        if timeline.end - previous_end_ns <= threshold_ns:
+            retained[-1] = (retained[-1][0], timeline.count)
+
+    segments = []
+    skipped = []
+    cursor = 0
+    for keep_first, keep_last in retained:
+        if keep_first > cursor:
+            skipped.append((cursor, keep_first))
+        for first, last, multiplier in boundaries:
+            begin, end = max(first, keep_first), min(last, keep_last)
+            if begin < end:
+                segments.append(PlaybackSegment(begin, end, multiplier, max(0, begin - cursor)))
+                cursor = end
+    if cursor < timeline.count:
+        skipped.append((cursor, timeline.count))
+    if not segments:
+        raise ValueError("No video frames remain after MPPI inactivity cuts")
+    return segments, skipped
+
+
+@dataclass(frozen=True)
 class TrajectoryRibbon:
     record_stamp: int
     frame_id: str
@@ -1739,6 +1809,7 @@ def compose(
     timeline: Timeline,
     birdseye_path: Path | None = None,
     timeline_bar_path: Path | None = None,
+    schedule: list[PlaybackSegment] | None = None,
 ) -> None:
     try:
         from moviepy import CompositeVideoClip
@@ -1836,22 +1907,10 @@ def compose(
             plot_position = (sidebar_center, height - plot.h - margin)
         else:
             raise ValueError("Compositor expects at least one camera video")
-        boundaries = []
-        cursor = 0
-        for event in config.events:
-            first, last = timeline.first_frame(event.start), timeline.first_frame(event.end)
-            if first < cursor:
-                raise ValueError("Event intervals overlap on the 30 FPS grid")
-            if first > cursor:
-                boundaries.append((cursor, first, config.default_speed))
-            if last > first:
-                boundaries.append((first, last, event.speed))
-            else:
-                LOG.warning("Event shorter than one frame omitted: %d..%d", event.start, event.end)
-            cursor = last
-        if cursor < timeline.count:
-            boundaries.append((cursor, timeline.count, config.default_speed))
-        for first, last, multiplier in boundaries:
+        if schedule is None:
+            schedule, _ = playback_schedule(config, timeline)
+        for part in schedule:
+            first, last, multiplier = part.first, part.last, part.speed
             begin, end = first / FPS, last / FPS
             layers = [rviz.subclipped(begin, end)]
             layers.extend(
@@ -1879,6 +1938,27 @@ def compose(
                 cv2.LINE_AA,
             )
             layers.append(ImageClip(badge).with_duration(end - begin).with_position((48, 64)))
+            if part.skipped_before:
+                skipped_s = part.skipped_before / FPS
+                notice = f"Skipped {skipped_s:.1f}s without MPPI"
+                (notice_width, notice_height), _ = cv2.getTextSize(notice, font, 0.7, 2)
+                skip_badge = np.zeros((notice_height + 24, notice_width + 32, 4), dtype=np.uint8)
+                skip_badge[:] = (12, 20, 30, 205)
+                cv2.putText(
+                    skip_badge,
+                    notice,
+                    (16, notice_height + 12),
+                    font,
+                    0.7,
+                    (255, 255, 255, 255),
+                    2,
+                    cv2.LINE_AA,
+                )
+                layers.append(
+                    ImageClip(skip_badge)
+                    .with_duration(min(1.5 * multiplier, end - begin))
+                    .with_position((48, 112))
+                )
             segment = CompositeVideoClip(
                 layers, size=(width, height + (TIMELINE_HEIGHT if timeline_bar is not None else 0))
             )
@@ -1977,6 +2057,11 @@ def main() -> None:
         help="Speed that counts as moving (default: 0.1 m/s)",
     )
     parser.add_argument("--plot-config", type=Path, required=True)
+    parser.add_argument(
+        "--skip-inactive-over-s",
+        type=float,
+        help="Remove MPPI-inactive gaps longer than this many seconds, preserving event margins",
+    )
     parser.add_argument("--intermediate-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
@@ -2015,6 +2100,10 @@ def main() -> None:
             parser.error("--start-before-motion-s must be finite and nonnegative")
         if not math.isfinite(args.motion_threshold_mps) or args.motion_threshold_mps <= 0:
             parser.error("--motion-threshold-mps must be finite and positive")
+    if args.skip_inactive_over_s is not None and (
+        not math.isfinite(args.skip_inactive_over_s) or args.skip_inactive_over_s < 0
+    ):
+        parser.error("--skip-inactive-over-s must be finite and nonnegative")
     if not math.isfinite(args.birdseye_range_m) or args.birdseye_range_m <= 0:
         parser.error("--birdseye-range-m must be finite and positive")
     if (
@@ -2150,10 +2239,11 @@ def render_bags(
     )
     LOG.info("RViz playback topics (%d): %s", len(play_topics), ", ".join(play_topics))
     config = config_from_yaml(args.plot_config, timeline, kinds, bags)
+    schedule, skipped = playback_schedule(config, timeline, args.skip_inactive_over_s)
     if config.clearance is not None and not args.vehicle_model:
-        parser.error("Clearance plots require --vehicle-model for the ego footprint")
+        raise ValueError("Clearance plots require --vehicle-model for the ego footprint")
     if args.birdseye and (config.clearance is None or not args.vehicle_model):
-        parser.error("--birdseye requires clearance plot config and --vehicle-model")
+        raise ValueError("--birdseye requires clearance plot config and --vehicle-model")
     mppi_overlay_topic = args.mppi_trajectory_topic
     if mppi_overlay_topic and mppi_overlay_topic not in kinds:
         LOG.warning("MPPI camera trajectory absent from bags: %s", mppi_overlay_topic)
@@ -2260,7 +2350,43 @@ def render_bags(
         timeline,
         birdseye_path,
         timeline_bar_path,
+        schedule,
     )
+    if args.skip_inactive_over_s is not None:
+        retained = []
+        for part in schedule:
+            if retained and retained[-1][1] == part.first:
+                retained[-1] = (retained[-1][0], part.last)
+            else:
+                retained.append((part.first, part.last))
+
+        def frame_spans(spans):
+            return [
+                {
+                    "first_frame": first,
+                    "end_frame_exclusive": last,
+                    "source_start_ns": timeline.stamp(first),
+                    "source_end_ns": min(timeline.end, timeline.stamp(last)),
+                }
+                for first, last in spans
+            ]
+
+        (output_dir / "cut_manifest.json").write_text(
+            json.dumps(
+                {
+                    "skip_inactive_over_s": args.skip_inactive_over_s,
+                    "retained": frame_spans(retained),
+                    "removed": frame_spans(skipped),
+                },
+                indent=2,
+            )
+            + "\n"
+        )
+        LOG.info(
+            "Removed %d inactive gap(s), %d source frames",
+            len(skipped),
+            sum(end - start for start, end in skipped),
+        )
     LOG.info("Final video: %s", final_path)
 
 

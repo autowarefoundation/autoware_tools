@@ -90,6 +90,17 @@ its lines are empty when no metric samples are available. The current replay
 speed is shown in the upper-left of the video. Use either
 `events` or `event_detection` in one YAML file.
 
+Pass `--skip-inactive-over-s 10` to remove an MPPI-inactive section only when
+it lasts more than ten seconds. The retained activation includes the configured
+`pre_margin_s` and `post_margin_s`; short gaps and recording edges remain in the
+video. This uses all detected activations, including those rejected by
+`slowdown_filter`. The flag requires `event_detection` and at least one activation
+in local mode. A badge at the next retained frame shows the skipped duration.
+The timeline keeps recording timestamps, so its playhead jumps across a cut.
+`cut_manifest.json` in the output directory records retained and removed source
+frame intervals when the flag is used. The cut is applied during composition,
+so the full-length intermediate assets are still generated.
+
 The final video adds a 120-pixel timeline strip below the 2400×1080 scene,
 making the output 2400×1200. It shows the recording time in JST, elapsed time,
 Autoware control state, every raw MPPI activation, and a moving playhead. The
@@ -131,12 +142,14 @@ clearance and parked-vehicle clearance. During MPPI events, each compares MPPI's
 optimized trajectory with its reference trajectory (labelled ML planner). The
 MPPI and reference curves remain empty when those topics are absent from a run;
 the camera and bird's-eye views still show the live ML trajectory in local mode.
-Remote mode skips runs without MPPI activation. The
-road-border panel shows the live ML planner trajectory whenever its clearance
-is below `ml_road_border_threshold_m` (default 1.5 m), including event margins
-before or after reference data is available. During reference coverage, its full
-curve is shown instead. Configure the continuous source with `live_ml_topic`;
-live values at or above the threshold are left blank. The minimum is
+Remote mode skips runs without MPPI activation. The road-border panel uses one
+ML planner line. It shows the live trajectory whenever its clearance is below
+`ml_road_border_threshold_m` (default 1.5 m), including event margins before or
+after reference data is available. During reference coverage, the same line
+shows its full curve. The line breaks at source changes, missing values,
+activation boundaries, and data gaps longer than one second. Configure the
+continuous source with `live_ml_topic`; live values at or above the threshold
+are left blank. The minimum is
 taken over every published trajectory pose using the 2D j6_gen2 footprint from
 the installed vehicle description. Road-border centerlines are recovered from
 the bag's `/map/vector_map_marker` `road_borders` triangles. Parked avoidance

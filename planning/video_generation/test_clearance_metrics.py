@@ -9,6 +9,8 @@ import unittest
 from clearance_metrics import _at_pose
 from clearance_metrics import _object_polygon
 from clearance_metrics import _selector_ids
+from clearance_metrics import break_discontinuities
+from clearance_metrics import merged_ml_road_border
 from clearance_metrics import road_border_lines
 from clearance_metrics import visible_ml_road_border
 from generate_bag_video import Timeline
@@ -69,6 +71,34 @@ class ClearanceMetricsTest(unittest.TestCase):
         np.testing.assert_allclose(shown_reference[1], [np.nan])
         np.testing.assert_allclose(shown_live[1], [1.4, np.nan])
 
+    def test_merged_ml_is_one_series_with_source_and_missing_data_breaks(self):
+        sec = 1_000_000_000
+        reference = (
+            np.array([10, 11, 12, 15, 16], dtype=np.int64) * sec,
+            np.array([2.0, 2.1, np.nan, 2.3, 2.4]),
+        )
+        live = (
+            np.array([9, 10, 11, 13, 14, 16, 17], dtype=np.int64) * sec,
+            np.array([1.4, 0.8, 0.7, 1.3, 1.6, 1.2, 1.1]),
+        )
+        stamps, values = merged_ml_road_border(
+            reference, live, [S(start=10 * sec, end=17 * sec)], 1.5
+        )
+        pairs = list(zip((stamps // sec).tolist(), values.tolist()))
+        finite = [(stamp, value) for stamp, value in pairs if math.isfinite(value)]
+        self.assertEqual([stamp for stamp, _ in finite], [9, 10, 11, 15, 16, 17])
+        self.assertTrue(any(stamp == 12 and math.isnan(value) for stamp, value in pairs))
+        self.assertTrue(any(stamp == 15 and math.isnan(value) for stamp, value in pairs))
+        self.assertTrue(any(stamp == 17 and math.isnan(value) for stamp, value in pairs))
+
+    def test_sparse_planner_samples_do_not_draw_across_gap(self):
+        stamps, values = break_discontinuities(
+            np.array([0, 100_000_000, 3_000_000_000], dtype=np.int64),
+            np.array([1.0, 1.1, 1.2]),
+        )
+        np.testing.assert_array_equal(stamps, [0, 100_000_000, 3_000_000_000, 3_000_000_000])
+        np.testing.assert_allclose(values, [1.0, 1.1, np.nan, 1.2])
+
     def test_road_border_strip_recovers_uninflated_centerline(self):
         def point(x, y):
             return S(x=x, y=y)
@@ -90,7 +120,11 @@ class ClearanceMetricsTest(unittest.TestCase):
         frame, tree, count = road_border_lines(S(markers=[marker]))
         footprint = Polygon([(4, 1), (6, 1), (6, 2), (4, 2)])
         self.assertEqual((frame, count), ("map", 1))
-        self.assertAlmostEqual(footprint.distance(tree.nearest(footprint)), 1.0)
+        nearest = tree.nearest(footprint)
+        # Shapely 1 returns a geometry; Shapely 2 returns its array index.
+        if isinstance(nearest, (int, np.integer)):
+            nearest = tree.geometries[nearest]
+        self.assertAlmostEqual(footprint.distance(nearest), 1.0)
 
     def test_rotated_ego_footprint_distance(self):
         angle = math.pi / 2

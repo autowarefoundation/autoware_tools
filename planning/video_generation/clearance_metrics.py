@@ -314,6 +314,64 @@ def visible_ml_road_border(reference, live, events, threshold_m):
     return (reference_stamps, reference_visible), (live_stamps, live_visible)
 
 
+def merged_ml_road_border(reference, live, events, threshold_m, max_gap_ns=NSEC):
+    """Make one ML trace from reference coverage and thresholded live samples.
+
+    NaN samples and explicit separators prevent a line across missing data,
+    activation boundaries, or a change between reference and live sources.
+    """
+    shown_reference, shown_live = visible_ml_road_border(reference, live, events, threshold_m)
+    ref_stamps, ref_values = shown_reference
+    live_stamps, live_values = shown_live
+    coverage = []
+    for index, event in enumerate(events):
+        stamps = ref_stamps[(ref_stamps >= event.start) & (ref_stamps < event.end)]
+        if len(stamps):
+            coverage.append((int(stamps[0]), int(stamps[-1]), index))
+
+    points = []
+    for stamp, value in zip(ref_stamps, ref_values):
+        if any(event.start <= stamp < event.end for event in events):
+            event_index = next(
+                index for index, event in enumerate(events) if event.start <= stamp < event.end
+            )
+            points.append((int(stamp), 0, ("reference", event_index), float(value)))
+    for stamp, value in zip(live_stamps, live_values):
+        if any(start <= stamp <= end for start, end, _ in coverage):
+            continue
+        event_index = next(
+            (index for index, event in enumerate(events) if event.start <= stamp < event.end),
+            None,
+        )
+        points.append((int(stamp), 1, ("live", event_index), float(value)))
+    points.sort(key=lambda point: (point[0], point[1]))
+
+    stamps = []
+    values = []
+    previous_stamp = None
+    previous_source = None
+    for stamp, _, source, value in points:
+        if previous_stamp is not None and (
+            source != previous_source or stamp - previous_stamp > max_gap_ns
+        ):
+            stamps.append(stamp)
+            values.append(np.nan)
+        stamps.append(stamp)
+        values.append(value)
+        previous_stamp, previous_source = stamp, source
+    return np.asarray(stamps, dtype=np.int64), np.asarray(values, dtype=np.float64)
+
+
+def break_discontinuities(stamps, values, max_gap_ns=NSEC):
+    """Stop Matplotlib joining samples across a stale trajectory interval."""
+    if len(stamps) < 2:
+        return stamps, values
+    gaps = np.flatnonzero(np.diff(stamps) > max_gap_ns) + 1
+    if not len(gaps):
+        return stamps, values
+    return np.insert(stamps, gaps, stamps[gaps]), np.insert(values, gaps, np.nan)
+
+
 def render_clearance_plot(bags, kinds, config, vehicle_model, path, timeline, fps, size):
     import matplotlib
 
@@ -326,20 +384,15 @@ def render_clearance_plot(bags, kinds, config, vehicle_model, path, timeline, fp
     for name, (stamps, values) in data["road_border"].items():
         in_video = (stamps >= timeline.start) & (stamps <= timeline.end)
         road_data[name] = (stamps[in_video], values[in_video])
-    if "ML planner live" in road_data:
-        reference, live = visible_ml_road_border(
-            road_data["ML planner"],
-            road_data["ML planner live"],
-            config.visual_events,
-            config.clearance["ml_road_border_threshold_m"],
-        )
-        road_data["ML planner"] = reference
-        road_data["ML planner live"] = live
-        LOG.info(
-            "ML planner road-border plot: %d live samples below %.2f m outside reference coverage",
-            np.isfinite(live[1]).sum(),
-            config.clearance["ml_road_border_threshold_m"],
-        )
+    empty = (np.array([], dtype=np.int64), np.array([], dtype=np.float64))
+    merged = merged_ml_road_border(
+        road_data["ML planner"],
+        road_data.pop("ML planner live", empty),
+        config.visual_events,
+        config.clearance["ml_road_border_threshold_m"],
+    )
+    road_data["ML planner"] = merged
+    LOG.info("ML planner road-border plot: %d visible samples", np.isfinite(merged[1]).sum())
     displayed = {"road_border": road_data, "static_vehicle": data["static_vehicle"]}
     figure = Figure(figsize=(size[0] / 100, size[1] / 100), dpi=100, facecolor="#101820")
     canvas = FigureCanvasAgg(figure)
@@ -378,18 +431,8 @@ def render_clearance_plot(bags, kinds, config, vehicle_model, path, timeline, fp
         traces = []
         for name in ("MPPI", "ML planner"):
             stamps, values = displayed[category][name]
+            stamps, values = break_discontinuities(stamps, values)
             (line,) = axis.plot([], [], label=name, color=colors[name], linewidth=1.7)
-            traces.append((line, stamps, (stamps - timeline.start) / NSEC, values))
-        if category == "road_border" and "ML planner live" in road_data:
-            stamps, values = road_data["ML planner live"]
-            (line,) = axis.plot(
-                [],
-                [],
-                color=colors["ML planner"],
-                linewidth=1.7,
-                marker=".",
-                markersize=3,
-            )
             traces.append((line, stamps, (stamps - timeline.start) / NSEC, values))
         axis.legend(loc="upper left", fontsize=7, framealpha=0.2, labelcolor="white", ncol=2)
         cursor = axis.axvline(0, color="white", alpha=0.4, linewidth=0.8)
