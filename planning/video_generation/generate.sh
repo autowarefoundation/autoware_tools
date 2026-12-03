@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 set -e
 
-source /opt/ros/humble/setup.zsh
+source /opt/ros/jazzy/setup.zsh
 source /home/maximeclement/autoware/diffusion/pilot-auto.x2/install/setup.zsh
 
 script_dir=${0:A:h}
@@ -9,15 +9,15 @@ python="$script_dir/.venv/bin/python"
 if [[ ! -x $python ]]; then
     python=python3
 fi
-video_root=/media/maximeclement/PortableSSD1/MPPI/video_generation
+video_root=/mnt/portable_ssd/MPPI/video_generation
 export TMPDIR="$video_root/tmp"
 mkdir -p "$TMPDIR"
 
 INPUT_ARGS=(
     --project-id x2_dev
     --vehicle-id f4dbd93f-37d7-4948-b92e-a47d65e0bb7b
-    --datetime-from 2026-11-17T00:00:00Z
-    --datetime-to 2026-11-18T05:00:00Z
+    --datetime-from 2026-11-24T05:00:00Z
+    --datetime-to 2026-11-24T06:00:00Z
 )
 for arg in "$@"; do
     if [[ $arg == --bag-files ]]; then
@@ -39,4 +39,5 @@ exec "$python" "$script_dir/generate_bag_video.py" \
     --intermediate-dir "$video_root/intermediate" \
     --output-dir "$script_dir/output/mppi_bev_example" \
     --start-before-motion-s 1 \
+    --skip-inactive-over-s 10 \
     "$@"

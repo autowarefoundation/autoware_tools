@@ -1,5 +1,7 @@
 # ROS 2 bag video generator
 
+For a standalone ROS-free Lichtblick 3D canvas renderer, see [lichtblick/README.md](lichtblick/README.md). It accepts successive MCAP files and produces an H.264 MP4 without RViz.
+
 `generate_bag_video.py` turns successive ROS 2 MCAP bags into synchronized
 30 FPS assets and one composite video. Run it in a ROS 2 Humble environment
 with MoviePy 2, Shapely, and PyAV installed (`.venv/bin/python -m pip install av`
