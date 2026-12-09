@@ -18,19 +18,27 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
 namespace
 {
-// message_filters on ROS 2 Lyrical and later takes rclcpp::QoS, and removed subscriber.h.
-auto to_message_filters_qos(const rclcpp::QoS & qos)
+// The message_filters::Subscriber constructor takes only rmw_qos_profile_t on Humble and Jazzy, and
+// only rclcpp::QoS on Lyrical.
+template <typename MessageT>
+std::unique_ptr<message_filters::Subscriber<MessageT>> make_subscriber(
+  rclcpp::Node * node, const std::string & topic, const rclcpp::QoS & qos,
+  const rclcpp::SubscriptionOptions & options)
 {
-#if __has_include(<message_filters/subscriber.h>)
-  return qos.get_rmw_qos_profile();
-#else
-  return qos;
-#endif
+  using SubscriberT = message_filters::Subscriber<MessageT>;
+  if constexpr (std::is_constructible_v<
+                  SubscriberT, rclcpp::Node *, const std::string &, const rclcpp::QoS &,
+                  const rclcpp::SubscriptionOptions &>) {
+    return std::make_unique<SubscriberT>(node, topic, qos, options);
+  } else {
+    return std::make_unique<SubscriberT>(node, topic, qos.get_rmw_qos_profile(), options);
+  }
 }
 }  // namespace
 
@@ -670,14 +678,13 @@ std::optional<SubscriberVariablesVariant> SubscriberBase::get_subscriber_variabl
           [this, topic_config](const Control::ConstSharedPtr & ptr) {
             this->on_control_command(topic_config.node_name, ptr);
           };
-        subscriber_variable.sub1_ = std::make_unique<message_filters::Subscriber<Control>>(
-          node_, topic_config.topic_address, to_message_filters_qos(rclcpp::QoS(1)),
-          create_subscription_options(node_));
+        subscriber_variable.sub1_ = make_subscriber<Control>(
+          node_, topic_config.topic_address, rclcpp::QoS(1), create_subscription_options(node_));
 
         subscriber_variable.sub1_->registerCallback(std::bind(callback, std::placeholders::_1));
 
-        subscriber_variable.sub2_ = std::make_unique<message_filters::Subscriber<PublishedTime>>(
-          node_, topic_config.time_debug_topic_address, to_message_filters_qos(rclcpp::QoS(1)),
+        subscriber_variable.sub2_ = make_subscriber<PublishedTime>(
+          node_, topic_config.time_debug_topic_address, rclcpp::QoS(1),
           create_subscription_options(node_));
         constexpr int cache_size = 5;
         subscriber_variable.cache_ = std::make_unique<message_filters::Cache<PublishedTime>>(
@@ -689,9 +696,8 @@ std::optional<SubscriberVariablesVariant> SubscriberBase::get_subscriber_variabl
             this->on_control_command(topic_config.node_name, ptr);
           };
 
-        subscriber_variable.sub1_ = std::make_unique<message_filters::Subscriber<Control>>(
-          node_, topic_config.topic_address, to_message_filters_qos(rclcpp::QoS(1)),
-          create_subscription_options(node_));
+        subscriber_variable.sub1_ = make_subscriber<Control>(
+          node_, topic_config.topic_address, rclcpp::QoS(1), create_subscription_options(node_));
 
         subscriber_variable.sub1_->registerCallback(std::bind(callback, std::placeholders::_1));
         RCLCPP_WARN(
@@ -714,11 +720,10 @@ std::optional<SubscriberVariablesVariant> SubscriberBase::get_subscriber_variabl
             this->on_trajectory(topic_config.node_name, ptr, published_time_ptr);
           };
 
-        subscriber_variable.sub1_ = std::make_unique<message_filters::Subscriber<Trajectory>>(
-          node_, topic_config.topic_address, to_message_filters_qos(rclcpp::QoS(1)),
-          create_subscription_options(node_));
-        subscriber_variable.sub2_ = std::make_unique<message_filters::Subscriber<PublishedTime>>(
-          node_, topic_config.time_debug_topic_address, to_message_filters_qos(rclcpp::QoS(1)),
+        subscriber_variable.sub1_ = make_subscriber<Trajectory>(
+          node_, topic_config.topic_address, rclcpp::QoS(1), create_subscription_options(node_));
+        subscriber_variable.sub2_ = make_subscriber<PublishedTime>(
+          node_, topic_config.time_debug_topic_address, rclcpp::QoS(1),
           create_subscription_options(node_));
 
         subscriber_variable.synchronizer_ = std::make_unique<
@@ -734,9 +739,8 @@ std::optional<SubscriberVariablesVariant> SubscriberBase::get_subscriber_variabl
           [this, topic_config](const Trajectory::ConstSharedPtr & msg) {
             this->on_trajectory(topic_config.node_name, msg);
           };
-        subscriber_variable.sub1_ = std::make_unique<message_filters::Subscriber<Trajectory>>(
-          node_, topic_config.topic_address, to_message_filters_qos(rclcpp::QoS(1)),
-          create_subscription_options(node_));
+        subscriber_variable.sub1_ = make_subscriber<Trajectory>(
+          node_, topic_config.topic_address, rclcpp::QoS(1), create_subscription_options(node_));
 
         subscriber_variable.sub1_->registerCallback(std::bind(callback, std::placeholders::_1));
         RCLCPP_WARN(
@@ -759,11 +763,11 @@ std::optional<SubscriberVariablesVariant> SubscriberBase::get_subscriber_variabl
             this->on_pointcloud(topic_config.node_name, ptr, published_time_ptr);
           };
 
-        subscriber_variable.sub1_ = std::make_unique<message_filters::Subscriber<PointCloud2>>(
-          node_, topic_config.topic_address, to_message_filters_qos(rclcpp::SensorDataQoS()),
+        subscriber_variable.sub1_ = make_subscriber<PointCloud2>(
+          node_, topic_config.topic_address, rclcpp::SensorDataQoS(),
           create_subscription_options(node_));
-        subscriber_variable.sub2_ = std::make_unique<message_filters::Subscriber<PublishedTime>>(
-          node_, topic_config.time_debug_topic_address, to_message_filters_qos(rclcpp::QoS(1)),
+        subscriber_variable.sub2_ = make_subscriber<PublishedTime>(
+          node_, topic_config.time_debug_topic_address, rclcpp::QoS(1),
           create_subscription_options(node_));
 
         subscriber_variable.synchronizer_ = std::make_unique<
@@ -779,9 +783,8 @@ std::optional<SubscriberVariablesVariant> SubscriberBase::get_subscriber_variabl
           [this, topic_config](const PointCloud2::ConstSharedPtr & msg) {
             this->on_pointcloud(topic_config.node_name, msg);
           };
-        subscriber_variable.sub1_ = std::make_unique<message_filters::Subscriber<PointCloud2>>(
-          node_, topic_config.topic_address, to_message_filters_qos(rclcpp::QoS(1)),
-          create_subscription_options(node_));
+        subscriber_variable.sub1_ = make_subscriber<PointCloud2>(
+          node_, topic_config.topic_address, rclcpp::QoS(1), create_subscription_options(node_));
 
         subscriber_variable.sub1_->registerCallback(std::bind(callback, std::placeholders::_1));
         RCLCPP_WARN(
@@ -803,11 +806,10 @@ std::optional<SubscriberVariablesVariant> SubscriberBase::get_subscriber_variabl
                        const PublishedTime::ConstSharedPtr & published_time_ptr) {
             this->on_predicted_objects(topic_config.node_name, ptr, published_time_ptr);
           };
-        subscriber_variable.sub1_ = std::make_unique<message_filters::Subscriber<PredictedObjects>>(
-          node_, topic_config.topic_address, to_message_filters_qos(rclcpp::QoS(1)),
-          create_subscription_options(node_));
-        subscriber_variable.sub2_ = std::make_unique<message_filters::Subscriber<PublishedTime>>(
-          node_, topic_config.time_debug_topic_address, to_message_filters_qos(rclcpp::QoS(1)),
+        subscriber_variable.sub1_ = make_subscriber<PredictedObjects>(
+          node_, topic_config.topic_address, rclcpp::QoS(1), create_subscription_options(node_));
+        subscriber_variable.sub2_ = make_subscriber<PublishedTime>(
+          node_, topic_config.time_debug_topic_address, rclcpp::QoS(1),
           create_subscription_options(node_));
 
         subscriber_variable.synchronizer_ = std::make_unique<
@@ -823,9 +825,8 @@ std::optional<SubscriberVariablesVariant> SubscriberBase::get_subscriber_variabl
           [this, topic_config](const PredictedObjects::ConstSharedPtr & msg) {
             this->on_predicted_objects(topic_config.node_name, msg);
           };
-        subscriber_variable.sub1_ = std::make_unique<message_filters::Subscriber<PredictedObjects>>(
-          node_, topic_config.topic_address, to_message_filters_qos(rclcpp::QoS(1)),
-          create_subscription_options(node_));
+        subscriber_variable.sub1_ = make_subscriber<PredictedObjects>(
+          node_, topic_config.topic_address, rclcpp::QoS(1), create_subscription_options(node_));
 
         subscriber_variable.sub1_->registerCallback(std::bind(callback, std::placeholders::_1));
         RCLCPP_WARN(
@@ -848,11 +849,10 @@ std::optional<SubscriberVariablesVariant> SubscriberBase::get_subscriber_variabl
             this->on_detected_objects(topic_config.node_name, ptr, published_time_ptr);
           };
 
-        subscriber_variable.sub1_ = std::make_unique<message_filters::Subscriber<DetectedObjects>>(
-          node_, topic_config.topic_address, to_message_filters_qos(rclcpp::QoS(1)),
-          create_subscription_options(node_));
-        subscriber_variable.sub2_ = std::make_unique<message_filters::Subscriber<PublishedTime>>(
-          node_, topic_config.time_debug_topic_address, to_message_filters_qos(rclcpp::QoS(1)),
+        subscriber_variable.sub1_ = make_subscriber<DetectedObjects>(
+          node_, topic_config.topic_address, rclcpp::QoS(1), create_subscription_options(node_));
+        subscriber_variable.sub2_ = make_subscriber<PublishedTime>(
+          node_, topic_config.time_debug_topic_address, rclcpp::QoS(1),
           create_subscription_options(node_));
 
         subscriber_variable.synchronizer_ = std::make_unique<
@@ -868,9 +868,8 @@ std::optional<SubscriberVariablesVariant> SubscriberBase::get_subscriber_variabl
           [this, topic_config](const DetectedObjects::ConstSharedPtr & msg) {
             this->on_detected_objects(topic_config.node_name, msg);
           };
-        subscriber_variable.sub1_ = std::make_unique<message_filters::Subscriber<DetectedObjects>>(
-          node_, topic_config.topic_address, to_message_filters_qos(rclcpp::QoS(1)),
-          create_subscription_options(node_));
+        subscriber_variable.sub1_ = make_subscriber<DetectedObjects>(
+          node_, topic_config.topic_address, rclcpp::QoS(1), create_subscription_options(node_));
 
         subscriber_variable.sub1_->registerCallback(std::bind(callback, std::placeholders::_1));
         RCLCPP_WARN(
@@ -892,11 +891,10 @@ std::optional<SubscriberVariablesVariant> SubscriberBase::get_subscriber_variabl
             this->on_tracked_objects(topic_config.node_name, ptr, published_time_ptr);
           };
 
-        subscriber_variable.sub1_ = std::make_unique<message_filters::Subscriber<TrackedObjects>>(
-          node_, topic_config.topic_address, to_message_filters_qos(rclcpp::QoS(1)),
-          create_subscription_options(node_));
-        subscriber_variable.sub2_ = std::make_unique<message_filters::Subscriber<PublishedTime>>(
-          node_, topic_config.time_debug_topic_address, to_message_filters_qos(rclcpp::QoS(1)),
+        subscriber_variable.sub1_ = make_subscriber<TrackedObjects>(
+          node_, topic_config.topic_address, rclcpp::QoS(1), create_subscription_options(node_));
+        subscriber_variable.sub2_ = make_subscriber<PublishedTime>(
+          node_, topic_config.time_debug_topic_address, rclcpp::QoS(1),
           create_subscription_options(node_));
 
         subscriber_variable.synchronizer_ = std::make_unique<
@@ -912,9 +910,8 @@ std::optional<SubscriberVariablesVariant> SubscriberBase::get_subscriber_variabl
           [this, topic_config](const TrackedObjects::ConstSharedPtr & msg) {
             this->on_tracked_objects(topic_config.node_name, msg);
           };
-        subscriber_variable.sub1_ = std::make_unique<message_filters::Subscriber<TrackedObjects>>(
-          node_, topic_config.topic_address, to_message_filters_qos(rclcpp::QoS(1)),
-          create_subscription_options(node_));
+        subscriber_variable.sub1_ = make_subscriber<TrackedObjects>(
+          node_, topic_config.topic_address, rclcpp::QoS(1), create_subscription_options(node_));
 
         subscriber_variable.sub1_->registerCallback(std::bind(callback, std::placeholders::_1));
         RCLCPP_WARN(
