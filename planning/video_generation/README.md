@@ -2,8 +2,29 @@
 
 For a standalone ROS-free Lichtblick 3D canvas renderer, see [lichtblick/README.md](lichtblick/README.md). It accepts successive MCAP files and produces an H.264 MP4 without RViz.
 
+The composite generator can use Lichtblick for its main 3D view. Pass
+`--visualizer lichtblick` and a layout containing the 3D panel to
+`generate_bag_video.py` or `generate.sh`. The other camera, plot, timeline,
+and speed controls remain available. For Autoware custom messages, pass the
+extension source directory or a packaged `.foxe` file:
+
+```bash
+zsh generate.sh --visualizer lichtblick \
+  --lichtblick-layout /path/to/autoware-layout.json \
+  --lichtblick-extension /home/maximeclement/autoware/tools/AutowareLichtblickPlugins
+```
+
+Lichtblick needs Docker, Node.js, npm-installed Playwright dependencies,
+the MCAP CLI, and ffmpeg as described in [lichtblick/README.md](lichtblick/README.md).
+The source extension directory needs its `node_modules` installed with pnpm.
+Use `--lichtblick-speed 0.2` to adjust bag replay speed and
+`--lichtblick-sw-gl` to force software WebGL. `--lichtblick-assets-dir` mounts
+local assets into the Lichtblick server. In WebAuto mode, topics found in the
+layout are included in the filtered download; repeat `--lichtblick-topic /topic`
+for topics required by extension converters but absent from the layout.
+
 `generate_bag_video.py` turns successive ROS 2 MCAP bags into synchronized
-30 FPS assets and one composite video. Run it in a ROS 2 Humble environment
+30 FPS assets and one composite video. Run it in a ROS 2 Jazzy environment
 with MoviePy 2, Shapely, and PyAV installed (`.venv/bin/python -m pip install av`
 for the existing virtual environment). Run `generate.sh` from your configured zsh session;
 it sources the local Autoware workspace, uses `.venv/bin/python` when available,

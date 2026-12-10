@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate a synchronized RViz, camera, and metric plot video from ROS 2 MCAPs.
+"""Generate a synchronized 3D view, camera, and metric plot video from ROS 2 MCAPs.
 
 See plot_config.example.yaml for the plot and event format. Run from a sourced
-ROS 2 Humble environment with MoviePy 2 installed.
+ROS 2 Jazzy environment with MoviePy 2 installed.
 """
 
 from __future__ import annotations
@@ -329,10 +329,38 @@ def rviz_topics(path: Path) -> set[str]:
     return result
 
 
+def lichtblick_topics(path: Path) -> set[str]:
+    """Find ROS topic names in a Lichtblick layout, including custom panels."""
+    layout = json.loads(path.read_text(encoding="utf-8"))
+    topics: set[str] = set()
+
+    def visit(value: object) -> None:
+        if isinstance(value, dict):
+            for key, child in value.items():
+                if key.startswith("/"):
+                    topics.add(key)
+                if key in {"topic", "topicName", "sourceTopic"} and isinstance(child, str):
+                    if child.startswith("/"):
+                        topics.add(child)
+                visit(child)
+        elif isinstance(value, list):
+            for child in value:
+                visit(child)
+
+    visit(layout)
+    return topics
+
+
 def filtered_download_topics(args: argparse.Namespace, sources: list[CameraSource]) -> set[str]:
     """Collect every topic used by capture or offline rendering before pulling."""
-    topics = rviz_topics(args.rviz_config) | {"/tf", "/tf_static"}
-    if args.vehicle_model:
+    visualizer = getattr(args, "visualizer", "rviz")
+    topics = {"/tf", "/tf_static"}
+    if visualizer == "lichtblick":
+        topics.update(lichtblick_topics(args.lichtblick_layout))
+        topics.update(args.lichtblick_topic)
+    else:
+        topics.update(rviz_topics(args.rviz_config))
+    if args.vehicle_model and visualizer == "rviz":
         topics.discard("/robot_description")
     for source in sources:
         topics.add(source.image_topic)
@@ -1790,6 +1818,97 @@ def align_rviz(
     LOG.info("RViz: %d aligned frames", timeline.count)
 
 
+def lichtblick_mcap_files(bags: list[Bag]) -> list[Path]:
+    """Expand ROS bag directories into their ordered MCAP storage files."""
+    paths = []
+    for bag in bags:
+        if bag.path.is_file():
+            paths.append(bag.path)
+            continue
+        metadata_path = bag.path / "metadata.yaml"
+        if not metadata_path.is_file():
+            raise ValueError(f"ROS bag directory has no metadata.yaml: {bag.path}")
+        metadata = yaml.safe_load(metadata_path.read_text())
+        names = metadata.get("rosbag2_bagfile_information", {}).get("relative_file_paths", [])
+        if not names:
+            raise ValueError(f"ROS bag directory has no storage files: {bag.path}")
+        for name in names:
+            path = bag.path / name
+            if path.suffix != ".mcap" or not path.is_file():
+                raise ValueError(f"Expected an MCAP storage file: {path}")
+            paths.append(path.resolve())
+    return paths
+
+
+def align_lichtblick(capture: Path, output: Path, timeline: Timeline, source_start: int) -> None:
+    """Sample Lichtblick's constant-rate recording on the composite timeline."""
+    source = cv2.VideoCapture(str(capture))
+    if not source.isOpened():
+        raise RuntimeError(f"Could not open Lichtblick capture: {capture}")
+    writer = None
+    try:
+        if (
+            int(source.get(cv2.CAP_PROP_FRAME_WIDTH)),
+            int(source.get(cv2.CAP_PROP_FRAME_HEIGHT)),
+        ) != SCREEN:
+            raise ValueError(f"Lichtblick capture must be {SCREEN[0]}x{SCREEN[1]}: {capture}")
+        count = int(source.get(cv2.CAP_PROP_FRAME_COUNT))
+        if count < 1:
+            raise RuntimeError(f"Lichtblick capture has no frames: {capture}")
+        writer = writer_for(output, SCREEN)
+        current = -1
+        image = None
+        for index in range(timeline.count):
+            delta = timeline.stamp(index) - source_start
+            target = min(count - 1, max(0, (delta * FPS + NSEC // 2) // NSEC))
+            while current < target:
+                ok, image = source.read()
+                if not ok:
+                    raise RuntimeError(f"Lichtblick capture ended before frame {target}")
+                current += 1
+            writer.write(image)
+    finally:
+        source.release()
+        if writer is not None:
+            writer.release()
+    LOG.info("Lichtblick: %d aligned frames", timeline.count)
+
+
+def capture_lichtblick(
+    args: argparse.Namespace, bags: list[Bag], output: Path, timeline: Timeline
+) -> None:
+    files = lichtblick_mcap_files(bags)
+    source_start = int(
+        rosbag2_py.Info().read_metadata(str(files[0]), "mcap").starting_time.nanoseconds
+    )
+    script = Path(__file__).resolve().parent / "lichtblick/render_bags.sh"
+    with tempfile.TemporaryDirectory(prefix="bag_video_lichtblick_") as directory:
+        capture = Path(directory) / "lichtblick_capture.mp4"
+        command = [
+            str(script),
+            "--output",
+            str(capture),
+            "--layout",
+            str(args.lichtblick_layout.resolve()),
+            "--fps",
+            str(FPS),
+            "--size",
+            f"{SCREEN[0]}x{SCREEN[1]}",
+            "--speed",
+            str(args.lichtblick_speed),
+        ]
+        if args.lichtblick_extension:
+            command.extend(("--extension", str(args.lichtblick_extension.resolve())))
+        if args.lichtblick_assets_dir:
+            command.extend(("--assets-dir", str(args.lichtblick_assets_dir.resolve())))
+        if args.lichtblick_sw_gl:
+            command.append("--sw-gl")
+        command.extend(str(path) for path in files)
+        LOG.info("Rendering Lichtblick scene from %d MCAP file(s)", len(files))
+        subprocess.run(command, check=True)
+        align_lichtblick(capture, output, timeline, source_start)
+
+
 def video_frames(path: Path) -> int:
     video = cv2.VideoCapture(str(path))
     if not video.isOpened():
@@ -1839,7 +1958,7 @@ def compose(
     segments = []
     try:
         if tuple(rviz.size) != SCREEN:
-            raise ValueError(f"RViz asset must be {SCREEN[0]}x{SCREEN[1]}; got {rviz.size}")
+            raise ValueError(f"3D asset must be {SCREEN[0]}x{SCREEN[1]}; got {rviz.size}")
         rviz_width, height = rviz.size
         width = rviz_width + SIDEBAR_WIDTH
         if timeline_bar is not None and tuple(timeline_bar.size) != (width, TIMELINE_HEIGHT):
@@ -1992,7 +2111,32 @@ def main() -> None:
     parser.add_argument("--vehicle-id", help="WebAuto vehicle ID for automatic run discovery")
     parser.add_argument("--datetime-from", help="Inclusive ISO 8601 start with timezone")
     parser.add_argument("--datetime-to", help="Inclusive ISO 8601 end with timezone")
-    parser.add_argument("--rviz-config", type=Path, required=True)
+    parser.add_argument(
+        "--visualizer",
+        choices=("rviz", "lichtblick"),
+        default="rviz",
+        help="Source of the main 3D video (default: rviz)",
+    )
+    parser.add_argument("--rviz-config", type=Path, help="Required for RViz rendering")
+    parser.add_argument(
+        "--lichtblick-layout",
+        type=Path,
+        default=Path(__file__).resolve().parent / "lichtblick/layouts/default_3d.json",
+    )
+    parser.add_argument(
+        "--lichtblick-extension",
+        type=Path,
+        help="Autoware .foxe extension or its source directory",
+    )
+    parser.add_argument(
+        "--lichtblick-topic",
+        action="append",
+        default=[],
+        help="Additional topic to download in WebAuto mode; repeat as needed",
+    )
+    parser.add_argument("--lichtblick-assets-dir", type=Path)
+    parser.add_argument("--lichtblick-speed", type=float, default=0.2)
+    parser.add_argument("--lichtblick-sw-gl", action="store_true")
     parser.add_argument(
         "--vehicle-model",
         help="Publish the installed <name>_description vehicle Xacro during RViz capture",
@@ -2083,6 +2227,13 @@ def main() -> None:
             parser.error("--datetime-to must be after --datetime-from")
     if args.camera_config and args.camera_info_topic:
         parser.error("--camera-info-topic is supplied by --camera-config")
+    if args.visualizer == "rviz" and args.rviz_config is None:
+        parser.error("--rviz-config is required when --visualizer rviz")
+    if args.visualizer == "lichtblick":
+        if not math.isfinite(args.lichtblick_speed) or args.lichtblick_speed <= 0:
+            parser.error("--lichtblick-speed must be finite and positive")
+        if any(not topic.startswith("/") or "," in topic for topic in args.lichtblick_topic):
+            parser.error("--lichtblick-topic must be an absolute ROS topic without commas")
     if args.trajectory_topic and not (args.camera_info_topic or args.camera_config):
         parser.error("--trajectory-topic requires camera info")
     if args.mppi_trajectory_topic and not args.trajectory_topic:
@@ -2112,11 +2263,22 @@ def main() -> None:
     ):
         parser.error("--birdseye-max-range-m must be finite and at least --birdseye-range-m")
     validate_ros_environment()
-    for path in (args.rviz_config, args.plot_config, args.camera_config):
+    for path in (
+        args.rviz_config if args.visualizer == "rviz" else args.lichtblick_layout,
+        args.plot_config,
+        args.camera_config,
+    ):
         if path is None:
             continue
         if not path.is_file():
             parser.error(f"File does not exist: {path}")
+    if args.visualizer == "lichtblick":
+        if args.lichtblick_extension and not args.lichtblick_extension.exists():
+            parser.error(f"Lichtblick extension does not exist: {args.lichtblick_extension}")
+        if args.lichtblick_assets_dir and not args.lichtblick_assets_dir.is_dir():
+            parser.error(
+                f"Lichtblick assets directory does not exist: {args.lichtblick_assets_dir}"
+            )
     if args.sensor_calibration_dir:
         for name in ("sensors_calibration.yaml", "sensor_kit_calibration.yaml"):
             if not (args.sensor_calibration_dir / name).is_file():
@@ -2226,18 +2388,23 @@ def render_bags(
             raise ValueError(
                 f"Camera topic {source.image_topic} has unsupported or missing type: {kind}"
             )
-    requested = rviz_topics(args.rviz_config)
-    generated_topics = {"/robot_description"} if args.vehicle_model else set()
-    for topic in sorted(requested - kinds.keys() - generated_topics):
-        LOG.warning("RViz topic missing from bags: %s", topic)
-    play_topics = sorted(
-        (
-            (requested | {source.image_topic for source in sources} | {"/tf", "/tf_static"})
-            & kinds.keys()
+    play_topics = []
+    if args.visualizer == "rviz":
+        requested = rviz_topics(args.rviz_config)
+        generated_topics = {"/robot_description"} if args.vehicle_model else set()
+        for topic in sorted(requested - kinds.keys() - generated_topics):
+            LOG.warning("RViz topic missing from bags: %s", topic)
+        play_topics = sorted(
+            (
+                (requested | {source.image_topic for source in sources} | {"/tf", "/tf_static"})
+                & kinds.keys()
+            )
+            - generated_topics
         )
-        - generated_topics
-    )
-    LOG.info("RViz playback topics (%d): %s", len(play_topics), ", ".join(play_topics))
+        LOG.info("RViz playback topics (%d): %s", len(play_topics), ", ".join(play_topics))
+    else:
+        for topic in sorted(lichtblick_topics(args.lichtblick_layout) - kinds.keys()):
+            LOG.warning("Lichtblick topic missing from bags: %s", topic)
     config = config_from_yaml(args.plot_config, timeline, kinds, bags)
     schedule, skipped = playback_schedule(config, timeline, args.skip_inactive_over_s)
     if config.clearance is not None and not args.vehicle_model:
@@ -2274,7 +2441,7 @@ def render_bags(
     ]
     plot_path = intermediate_dir / "plot_1x.mp4"
     birdseye_path = intermediate_dir / "birdseye_1x.mp4" if args.birdseye else None
-    rviz_path = intermediate_dir / "rviz_1x.mp4"
+    scene_path = intermediate_dir / f"{args.visualizer}_1x.mp4"
     timeline_bar_path = intermediate_dir / "timeline_1x.mp4"
     final_path = output_dir / "final_video.mp4"
     for source, camera_path in zip(sources, camera_paths):
@@ -2325,16 +2492,19 @@ def render_bags(
         writer_for,
         SCREEN[0] + SIDEBAR_WIDTH,
     )
-    with tempfile.TemporaryDirectory(prefix="bag_video_rviz_") as directory:
-        capture = Path(directory) / "rviz_capture.mkv"
-        trace, capture_start = capture_rviz(
-            bags, args.rviz_config.resolve(), play_topics, capture, args.vehicle_model
-        )
-        align_rviz(capture, rviz_path, trace, timeline, capture_start)
+    if args.visualizer == "lichtblick":
+        capture_lichtblick(args, bags, scene_path, timeline)
+    else:
+        with tempfile.TemporaryDirectory(prefix="bag_video_rviz_") as directory:
+            capture = Path(directory) / "rviz_capture.mkv"
+            trace, capture_start = capture_rviz(
+                bags, args.rviz_config.resolve(), play_topics, capture, args.vehicle_model
+            )
+            align_rviz(capture, scene_path, trace, timeline, capture_start)
     for path in (
         *camera_paths,
         plot_path,
-        rviz_path,
+        scene_path,
         timeline_bar_path,
         *([birdseye_path] if birdseye_path else []),
     ):
@@ -2342,7 +2512,7 @@ def render_bags(
         if count != timeline.count:
             raise RuntimeError(f"{path} has {count} frames, expected {timeline.count}")
     compose(
-        rviz_path,
+        scene_path,
         camera_paths,
         plot_path,
         final_path,
