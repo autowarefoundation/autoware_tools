@@ -1,0 +1,7 @@
+node_modules/
+.venv/
+bin/mcap
+fixtures/
+*.mp4
+*.merged.mcap
+__pycache__/

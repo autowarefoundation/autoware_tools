@@ -1,0 +1,37 @@
+{
+  "configById": {
+    "3D!capture": {
+      "followTf": "map",
+      "cameraState": {
+        "distance": 12,
+        "perspective": true,
+        "phi": 55,
+        "thetaOffset": 0,
+        "target": [0, 0, 0]
+      },
+      "layers": {
+        "capture-grid": {
+          "visible": true,
+          "frameLocked": true,
+          "label": "Grid",
+          "instanceId": "capture-grid",
+          "layerId": "foxglove.Grid",
+          "size": 20,
+          "divisions": 20,
+          "lineWidth": 1,
+          "color": "#355979",
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0],
+          "order": 1
+        }
+      },
+      "topics": {
+        "/points": { "visible": true }
+      }
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": { "speed": 1 },
+  "layout": "3D!capture"
+}

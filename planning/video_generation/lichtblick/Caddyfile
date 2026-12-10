@@ -1,0 +1,6 @@
+:8080 {
+    root * /src
+    header /data/* Access-Control-Allow-Origin "*"
+    header /data/* Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+    file_server
+}
