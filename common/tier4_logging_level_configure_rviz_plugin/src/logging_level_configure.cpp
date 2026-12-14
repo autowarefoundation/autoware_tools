@@ -17,7 +17,7 @@
 #include <QGroupBox>
 #include <QLabel>
 #include <QScrollArea>
-#include <ament_index_cpp/get_package_share_directory.hpp>
+#include <autoware_utils_system/get_package_share_path.hpp>
 #include <rviz_common/display_context.hpp>
 #include <tier4_logging_level_configure_rviz_plugin/logging_level_configure.hpp>
 
@@ -211,7 +211,8 @@ void LoggingLevelConfigureRvizPlugin::load(const rviz_common::Config & config)
 void LoggingLevelConfigureRvizPlugin::setLoggerNodeMap()
 {
   const std::string package_share_directory =
-    ament_index_cpp::get_package_share_directory("tier4_logging_level_configure_rviz_plugin");
+    autoware_utils_system::get_package_share_path("tier4_logging_level_configure_rviz_plugin")
+      .string();
   const std::string default_config_path = package_share_directory + "/config/logger_config.yaml";
 
   const auto filename =
