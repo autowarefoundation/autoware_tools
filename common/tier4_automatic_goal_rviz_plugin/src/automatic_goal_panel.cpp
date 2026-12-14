@@ -236,7 +236,7 @@ void AutowareAutomaticGoalPanel::onClickLoadListFromFile()
 {
   QString file_name = QFileDialog::getOpenFileName(
     this, tr("Open File with GoalsList"), "/tmp", tr("Goal lists (*.yaml)"));
-  if (file_name.count() > 0) loadGoalsList(file_name.toStdString());
+  if (!file_name.isEmpty()) loadGoalsList(file_name.toStdString());
 }
 
 void AutowareAutomaticGoalPanel::onClickSaveListToFile()
@@ -244,7 +244,7 @@ void AutowareAutomaticGoalPanel::onClickSaveListToFile()
   if (!goals_list_.empty()) {
     QString file_name = QFileDialog::getSaveFileName(
       this, tr("Save File with  GoalsList"), "/tmp/goals_list.yaml", tr("Goal lists (*.yaml)"));
-    if (file_name.count() > 0) saveGoalsList(file_name.toStdString());
+    if (!file_name.isEmpty()) saveGoalsList(file_name.toStdString());
   }
 }
 

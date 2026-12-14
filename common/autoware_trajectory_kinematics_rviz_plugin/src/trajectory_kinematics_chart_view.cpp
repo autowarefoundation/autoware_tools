@@ -257,7 +257,12 @@ void TrajectoryKinematicsChartView::mouseMoveEvent(QMouseEvent * event)
   }
   html += QStringLiteral("</body></html>");
 
-  QToolTip::showText(event->globalPos(), html, this, QRect(), 8000);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+  const auto global_pos = event->globalPosition().toPoint();
+#else
+  const auto global_pos = event->globalPos();
+#endif
+  QToolTip::showText(global_pos, html, this, QRect(), 8000);
 }
 
 void TrajectoryKinematicsChartView::leaveEvent(QEvent * event)
