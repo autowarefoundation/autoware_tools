@@ -24,7 +24,6 @@ ament_auto_add_executable(deviation_evaluator
   src/deviation_evaluator_node.cpp
   src/deviation_evaluator.cpp
 )
-ament_target_dependencies(deviation_evaluator)
 
 # if(BUILD_TESTING)
 #   find_package(ament_cmake_gtest REQUIRED)

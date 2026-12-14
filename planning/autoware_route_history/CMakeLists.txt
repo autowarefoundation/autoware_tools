@@ -36,12 +36,12 @@ target_include_directories(autoware_route_history PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
 )
-ament_target_dependencies(autoware_route_history
-  pluginlib
-  rviz_common
-  Qt5
-  geometry_msgs
-  autoware_adapi_v1_msgs
+target_link_libraries(autoware_route_history
+  ${pluginlib_TARGETS}
+  ${rviz_common_TARGETS}
+  Qt${QT_VERSION_MAJOR}::Widgets
+  ${geometry_msgs_TARGETS}
+  ${autoware_adapi_v1_msgs_TARGETS}
 )
 
 install(TARGETS autoware_route_history
@@ -57,6 +57,7 @@ install(FILES rviz_common_plugins.xml
         DESTINATION share/${PROJECT_NAME}
 )
 ament_export_include_directories(include)
+ament_export_dependencies(pluginlib rviz_common geometry_msgs autoware_adapi_v1_msgs)
 ament_export_targets(export_autoware_route_history)
 pluginlib_export_plugin_description_file(rviz_common rviz_common_plugins.xml)
 

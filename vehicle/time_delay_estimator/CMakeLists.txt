@@ -20,7 +20,6 @@ ament_auto_add_executable(time_delay_estimator
   src/data_processor.cpp
   src/estimator.cpp
   src/main.cpp)
-ament_target_dependencies(time_delay_estimator)
 
 ament_auto_add_executable(general_time_delay_estimator
   src/general_time_delay_estimator_node.cpp
@@ -28,7 +27,6 @@ ament_auto_add_executable(general_time_delay_estimator
   src/data_processor.cpp
   src/estimator.cpp
   src/main.cpp)
-ament_target_dependencies(general_time_delay_estimator)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

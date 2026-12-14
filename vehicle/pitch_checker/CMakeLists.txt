@@ -8,13 +8,11 @@ ament_auto_add_executable(pitch_checker
   src/pitch_checker_node.cpp
   src/main.cpp
 )
-ament_target_dependencies(pitch_checker)
 
 ament_auto_add_library(pitch_compare SHARED
   src/pitch_compare.cpp
   src/pitch_reader.cpp
 )
-ament_target_dependencies(pitch_compare)
 
 install(
   PROGRAMS

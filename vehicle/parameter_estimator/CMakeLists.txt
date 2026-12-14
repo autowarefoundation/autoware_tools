@@ -20,7 +20,6 @@ ament_auto_add_executable(parameter_estimator
   src/steer_offset_estimator.cpp
   src/gear_ratio_estimator.cpp
   src/main.cpp)
-ament_target_dependencies(parameter_estimator)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

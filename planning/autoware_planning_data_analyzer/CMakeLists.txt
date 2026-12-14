@@ -75,7 +75,7 @@ if(BUILD_TESTING)
 
   target_link_libraries(test_metrics ${PROJECT_NAME})
 
-  ament_add_gtest(test_offline_evaluation
+  ament_auto_add_gtest(test_offline_evaluation
     test/test_bag_handler.cpp
     test/test_replay_evaluation.cpp
     test/test_open_loop_gt_source_mode.cpp
@@ -85,9 +85,6 @@ if(BUILD_TESTING)
     PRIVATE
       ${CMAKE_CURRENT_SOURCE_DIR}/src
   )
-
-  target_link_libraries(test_offline_evaluation ${PROJECT_NAME})
-  ament_target_dependencies(test_offline_evaluation autoware_test_utils)
 endif()
 
 ament_auto_package(

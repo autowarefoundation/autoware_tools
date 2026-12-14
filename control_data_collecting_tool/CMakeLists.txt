@@ -32,11 +32,10 @@ ament_auto_add_library(${PROJECT_NAME} SHARED
 )
 
 # Link necessary libraries
-ament_target_dependencies(${PROJECT_NAME}
-  Qt5
-  rviz_common
-  pluginlib
-  rclcpp
+target_link_libraries(${PROJECT_NAME}
+  ${QT_LIBRARIES}
+  ${pluginlib_TARGETS}
+  ${rclcpp_TARGETS}
 )
 
 # Export the plugin XML file
