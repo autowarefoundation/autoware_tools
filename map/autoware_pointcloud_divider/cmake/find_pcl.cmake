@@ -16,6 +16,8 @@
 if(NOT TARGET pcl_common)
   include(CMakeFindDependencyMacro)
   find_dependency(PCL COMPONENTS common)
+  # Allow ament to discover the remaining components when a consumer later finds pcl_ros.
+  unset(PCL_FOUND)
 endif()
 
 # CustomPCDWriter needs the I/O library, but the pcl_io target can pull in MPI C through VTK.
