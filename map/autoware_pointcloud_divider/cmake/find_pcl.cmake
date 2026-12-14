@@ -17,3 +17,13 @@ if(NOT TARGET pcl_common)
   include(CMakeFindDependencyMacro)
   find_dependency(PCL COMPONENTS common)
 endif()
+
+# CustomPCDWriter needs the I/O library, but the pcl_io target can pull in MPI C through VTK.
+find_library(autoware_pointcloud_divider_PCL_IO_LIBRARY NAMES pcl_io HINTS ${PCL_LIBRARY_DIRS} REQUIRED)
+target_link_libraries(autoware_pointcloud_divider::autoware_pointcloud_divider INTERFACE
+  "${autoware_pointcloud_divider_PCL_IO_LIBRARY}"
+)
+list(APPEND autoware_pointcloud_divider_INCLUDE_DIRS ${PCL_COMMON_INCLUDE_DIRS})
+list(APPEND autoware_pointcloud_divider_LIBRARIES
+  pcl_common "${autoware_pointcloud_divider_PCL_IO_LIBRARY}"
+)
