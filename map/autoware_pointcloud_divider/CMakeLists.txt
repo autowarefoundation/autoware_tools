@@ -26,12 +26,5 @@ rclcpp_components_register_node(${PROJECT_NAME}
   EXECUTABLE ${PROJECT_NAME}_node
 )
 
-install(TARGETS ${PROJECT_NAME}
-        EXPORT ${PROJECT_NAME}
-        RUNTIME DESTINATION bin
-        ARCHIVE DESTINATION lib
-        LIBRARY DESTINATION lib
-        INCLUDES DESTINATION include
-        )
-
-ament_auto_package(INSTALL_TO_SHARE launch config)
+ament_export_dependencies(PCL)
+autoware_ament_auto_package(EXPORT_LIBRARY_TARGETS INSTALL_TO_SHARE launch config)
