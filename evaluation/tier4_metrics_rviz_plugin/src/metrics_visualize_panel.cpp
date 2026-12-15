@@ -15,7 +15,7 @@
 
 #include "metrics_visualize_panel.hpp"
 
-#include <ament_index_cpp/get_package_share_directory.hpp>
+#include <autoware_utils_system/get_package_share_path.hpp>
 #include <rviz_common/display_context.hpp>
 
 #include <X11/Xlib.h>
@@ -98,7 +98,7 @@ void MetricsVisualizePanel::onInitialize()
   timer_ = raw_node_->create_wall_timer(period, [&]() { onTimer(); });
 
   const std::string yaml_filepath =
-    ament_index_cpp::get_package_share_directory("tier4_metrics_rviz_plugin") +
+    autoware_utils_system::get_package_share_path("tier4_metrics_rviz_plugin").string() +
     "/config/metrics_visualize_panel.param.yaml";
   config_ = YAML::LoadFile(yaml_filepath);
 }

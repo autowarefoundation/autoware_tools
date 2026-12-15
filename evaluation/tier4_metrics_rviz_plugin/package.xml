@@ -13,6 +13,7 @@
   <buildtool_depend>ament_cmake_auto</buildtool_depend>
   <buildtool_depend>autoware_cmake</buildtool_depend>
 
+  <depend>autoware_utils_system</depend>
   <depend>diagnostic_msgs</depend>
   <depend>libqt5-charts-dev</depend>
   <depend>libqtcore</depend>

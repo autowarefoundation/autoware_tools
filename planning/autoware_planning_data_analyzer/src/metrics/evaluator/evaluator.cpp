@@ -17,7 +17,7 @@
 #include "metrics/geometry/lanelet_queries.hpp"
 #include "serialized_bag_message.hpp"
 
-#include <ament_index_cpp/get_package_share_directory.hpp>
+#include <autoware_utils_system/get_package_share_path.hpp>
 #include <rclcpp/serialization.hpp>
 
 #include <tier4_simulation_msgs/msg/user_defined_value.hpp>
@@ -310,8 +310,8 @@ std::vector<EvaluatorConfig> load_evaluator_configs(rclcpp::Node & node)
   std::string config_path = node.get_parameter(kEvaluatorConfigPathParam).as_string();
   if (config_path.empty()) {
     const auto share_dir =
-      ament_index_cpp::get_package_share_directory("autoware_planning_data_analyzer");
-    config_path = (std::filesystem::path(share_dir) / "config" / "evaluator_config.yaml").string();
+      autoware_utils_system::get_package_share_path("autoware_planning_data_analyzer");
+    config_path = (share_dir / "config" / "evaluator_config.yaml").string();
   }
 
   try {
