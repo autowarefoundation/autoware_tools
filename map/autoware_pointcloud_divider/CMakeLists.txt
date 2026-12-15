@@ -20,18 +20,14 @@ include_directories(include)
 
 # Add divider library
 ament_auto_add_library(${PROJECT_NAME} SHARED src/pointcloud_divider_node.cpp src/voxel_grid_filter.cpp src/pcd_divider.cpp)
-target_link_libraries(${PROJECT_NAME} yaml-cpp ${PCL_LIBRARIES})
+target_link_libraries(${PROJECT_NAME} yaml-cpp pcl_common "$<BUILD_INTERFACE:pcl_io;pcl_filters>")
 rclcpp_components_register_node(${PROJECT_NAME}
   PLUGIN "autoware::pointcloud_divider::PointCloudDivider"
   EXECUTABLE ${PROJECT_NAME}_node
 )
 
-install(TARGETS ${PROJECT_NAME}
-        EXPORT ${PROJECT_NAME}
-        RUNTIME DESTINATION bin
-        ARCHIVE DESTINATION lib
-        LIBRARY DESTINATION lib
-        INCLUDES DESTINATION include
-        )
-
-ament_auto_package(INSTALL_TO_SHARE launch config)
+autoware_ament_auto_package(
+  EXPORT_LIBRARY_TARGETS
+  CONFIG_EXTRAS_POST cmake/find_pcl.cmake
+  INSTALL_TO_SHARE launch config
+)
