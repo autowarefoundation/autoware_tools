@@ -9,33 +9,33 @@
                             <plot mode="TimeSeries" style="Lines">
                                 <range bottom="-0.002279" right="86.097273" left="0.000000" top="0.001760"/>
                                 <limitY/>
-                                <curve name="/vehicle/status/steer_offset/result.0" color="#d62728"/>
-                                <curve name="/vehicle/status/steer_offset/result_mean.0" color="#1ac938"/>
-                                <curve name="/vehicle/status/steer_offset/result_stddev.0" color="#ff7f0e"/>
+                                <curve name="/vehicle/status/steering_offset/result[0]" color="#d62728"/>
+                                <curve name="/vehicle/status/steering_offset/result_mean[0]" color="#1ac938"/>
+                                <curve name="/vehicle/status/steering_offset/result_stddev[0]" color="#ff7f0e"/>
                             </plot>
                         </DockArea>
                         <DockArea name="...">
                             <plot mode="TimeSeries" style="Lines">
                                 <range bottom="0.001085" right="86.097291" left="0.000174" top="4.000000"/>
                                 <limitY max="4"/>
-                                <curve name="/vehicle/status/wheel_base/result.0" color="#1ac938"/>
-                                <curve name="/vehicle/status/wheel_base/result_mean.0" color="#ff7f0e"/>
-                                <curve name="/vehicle/status/wheel_base/result_stddev.0" color="#f14cc1"/>
+                                <curve name="/vehicle/status/wheel_base/result[0]" color="#1ac938"/>
+                                <curve name="/vehicle/status/wheel_base/result_mean[0]" color="#ff7f0e"/>
+                                <curve name="/vehicle/status/wheel_base/result_stddev[0]" color="#f14cc1"/>
                             </plot>
                         </DockArea>
                         <DockArea name="...">
                             <plot mode="TimeSeries" style="Lines">
                                 <range bottom="-0.491768" right="86.097307" left="0.000340" top="20.000000"/>
                                 <limitY max="20"/>
-                                <curve name="/vehicle/status/gear_ratio/result.0" color="#1f77b4"/>
-                                <curve name="/vehicle/status/gear_ratio/result.1" color="#d62728"/>
-                                <curve name="/vehicle/status/gear_ratio/result.2" color="#1ac938"/>
-                                <curve name="/vehicle/status/gear_ratio/result_mean.0" color="#ff7f0e"/>
-                                <curve name="/vehicle/status/gear_ratio/result_mean.1" color="#f14cc1"/>
-                                <curve name="/vehicle/status/gear_ratio/result_mean.2" color="#9467bd"/>
-                                <curve name="/vehicle/status/gear_ratio/result_stddev.0" color="#17becf"/>
-                                <curve name="/vehicle/status/gear_ratio/result_stddev.1" color="#bcbd22"/>
-                                <curve name="/vehicle/status/gear_ratio/result_stddev.2" color="#1f77b4"/>
+                                <curve name="/vehicle/status/gear_ratio/result[0]" color="#1f77b4"/>
+                                <curve name="/vehicle/status/gear_ratio/result[1]" color="#d62728"/>
+                                <curve name="/vehicle/status/gear_ratio/result[2]" color="#1ac938"/>
+                                <curve name="/vehicle/status/gear_ratio/result_mean[0]" color="#ff7f0e"/>
+                                <curve name="/vehicle/status/gear_ratio/result_mean[1]" color="#f14cc1"/>
+                                <curve name="/vehicle/status/gear_ratio/result_mean[2]" color="#9467bd"/>
+                                <curve name="/vehicle/status/gear_ratio/result_stddev[0]" color="#17becf"/>
+                                <curve name="/vehicle/status/gear_ratio/result_stddev[1]" color="#bcbd22"/>
+                                <curve name="/vehicle/status/gear_ratio/result_stddev[2]" color="#1f77b4"/>
                             </plot>
                         </DockArea>
                     </DockSplitter>
@@ -44,27 +44,27 @@
                             <plot mode="TimeSeries" style="Lines">
                                 <range bottom="-0.000288" right="86.097273" left="0.000000" top="0.011811"/>
                                 <limitY/>
-                                <curve name="/vehicle/status/steer_offset/absolute_error.0" color="#f14cc1"/>
-                                <curve name="/vehicle/status/steer_offset/mean_absolute_error.0" color="#9467bd"/>
-                                <curve name="/vehicle/status/steer_offset/stddev_absolute_error.0" color="#17becf"/>
+                                <curve name="/vehicle/status/steering_offset/absolute_error[0]" color="#f14cc1"/>
+                                <curve name="/vehicle/status/steering_offset/mean_absolute_error[0]" color="#9467bd"/>
+                                <curve name="/vehicle/status/steering_offset/stddev_absolute_error[0]" color="#17becf"/>
                             </plot>
                         </DockArea>
                         <DockArea name="...">
                             <plot mode="TimeSeries" style="Lines">
                                 <range bottom="-0.002062" right="86.097291" left="0.000174" top="0.085569"/>
                                 <limitY/>
-                                <curve name="/vehicle/status/wheel_base/absolute_error.0" color="#bcbd22"/>
-                                <curve name="/vehicle/status/wheel_base/mean_absolute_error.0" color="#1f77b4"/>
-                                <curve name="/vehicle/status/wheel_base/stddev_absolute_error.0" color="#d62728"/>
+                                <curve name="/vehicle/status/wheel_base/absolute_error[0]" color="#bcbd22"/>
+                                <curve name="/vehicle/status/wheel_base/mean_absolute_error[0]" color="#1f77b4"/>
+                                <curve name="/vehicle/status/wheel_base/stddev_absolute_error[0]" color="#d62728"/>
                             </plot>
                         </DockArea>
                         <DockArea name="...">
                             <plot mode="TimeSeries" style="Lines">
                                 <range bottom="-0.042637" right="86.097307" left="0.000340" top="1.748110"/>
                                 <limitY/>
-                                <curve name="/vehicle/status/gear_ratio/absolute_error.0" color="#d62728"/>
-                                <curve name="/vehicle/status/gear_ratio/mean_absolute_error.0" color="#1ac938"/>
-                                <curve name="/vehicle/status/gear_ratio/stddev_absolute_error.0" color="#ff7f0e"/>
+                                <curve name="/vehicle/status/gear_ratio/absolute_error[0]" color="#d62728"/>
+                                <curve name="/vehicle/status/gear_ratio/mean_absolute_error[0]" color="#1ac938"/>
+                                <curve name="/vehicle/status/gear_ratio/stddev_absolute_error[0]" color="#ff7f0e"/>
                             </plot>
                         </DockArea>
                     </DockSplitter>
@@ -88,16 +88,13 @@
         </plugin>
         <plugin ID="DataLoad ULog"/>
         <plugin ID="MQTT Subscriber"/>
-        <plugin ID="ROS Topic Subscriber">
+        <!-- cspell:ignore ROS2 -->
+        <plugin ID="ROS2 Topic Subscriber">
             <use_header_stamp value="false"/>
             <use_renaming_rules value="false"/>
             <discard_large_arrays value="false"/>
             <max_array_size value="100"/>
-            <selected_topics>
-                <topic name="/vehicle/status/steer_offset"/>
-                <topic name="/vehicle/status/wheel_base"/>
-                <topic name="/vehicle/status/gear_ratio"/>
-            </selected_topics>
+            <selected_topics value="/vehicle/status/steering_offset;/vehicle/status/wheel_base;/vehicle/status/gear_ratio"/>
         </plugin>
         <plugin ID="UDP Server"/>
         <plugin ID="WebSocket Server"/>
@@ -107,7 +104,7 @@
     </Plugins>
     <!-- - - - - - - - - - - - - - - -->
     <previouslyLoaded_Datafiles/>
-    <previouslyLoaded_Streamer name="ROS Topic Subscriber"/>
+    <previouslyLoaded_Streamer name="ROS2 Topic Subscriber"/>
     <!-- - - - - - - - - - - - - - - -->
     <customMathEquations/>
     <snippets/>

@@ -112,15 +112,12 @@
   <plugin ID="DataLoad ULog"/>
   <plugin ID="LSL Subscriber"/>
   <plugin ID="MQTT Subscriber"/>
-  <plugin ID="ROS 2 Topic Subscriber">
+  <!-- cspell:ignore ROS2 -->
+  <plugin ID="ROS2 Topic Subscriber">
    <use_header_stamp value="false"/>
    <discard_large_arrays value="true"/>
-   <max_array_size value="true"/>
-   <selected_topics>
-    <topic name="/vehicle/status/accel_cmd_delay"/>
-    <topic name="/vehicle/status/brake_cmd_delay"/>
-    <topic name="/vehicle/status/steer_cmd_delay"/>
-   </selected_topics>
+   <max_array_size value="100"/>
+   <selected_topics value="/vehicle/status/accel_cmd_delay;/vehicle/status/brake_cmd_delay;/vehicle/status/steer_cmd_delay"/>
   </plugin>
   <plugin ID="UDP Server"/>
   <plugin ID="WebSocket Server"/>
