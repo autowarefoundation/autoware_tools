@@ -42,9 +42,8 @@
 
   <exec_depend>autoware_map_config</exec_depend>
   <exec_depend>autoware_planning_config</exec_depend>
-  <exec_depend>libqt5-core</exec_depend>
-  <exec_depend>libqt5-widgets</exec_depend>
   <exec_depend>python3-flask-cors</exec_depend>
+  <exec_depend>python3-pyqt5</exec_depend>
   <exec_depend>rosidl_default_runtime</exec_depend>
 
   <test_depend>ament_cmake_gmock</test_depend>
@@ -56,8 +55,7 @@
   <test_depend>autoware_lint_common</test_depend>
   <test_depend>autoware_map_tf_generator</test_depend>
   <test_depend>autoware_sample_vehicle_description</test_depend>
-  <test_depend>libqt5-core</test_depend>
-  <test_depend>libqt5-widgets</test_depend>
+  <test_depend>python3-pyqt5</test_depend>
   <test_depend>ros_testing</test_depend>
 
   <member_of_group>rosidl_interface_packages</member_of_group>

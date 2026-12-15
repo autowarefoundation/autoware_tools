@@ -17,8 +17,10 @@
 import os
 import sys
 import time
+import unittest
 
 from ament_index_python import get_package_share_directory
+import launch_testing
 import pytest
 import rclpy
 from std_msgs.msg import Empty
@@ -90,11 +92,7 @@ class TestGuiOperation(TestBase):
         self.validate_map_centerline_lane_ids(["432", "73", "780", "86"])
 
 
-# NOTE: The following test will fail due to centerline_updater_helper
-"""
 @launch_testing.post_shutdown_test()
 class TestProcessOutput(unittest.TestCase):
     def test_exit_code(self, proc_info):
-        # Check that process exits with code 0: no error
         launch_testing.asserts.assertExitCodes(proc_info)
-"""
