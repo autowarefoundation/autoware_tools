@@ -35,9 +35,11 @@ For users, the `EstimationResult.msg` output contains the following items:
 - _mean_absolute_error_: Mean absolute error of the estimated parameters
 - _stddev_absolute_error_: Standard Deviation of absolute error of the estimated parameters
 
-### These values can be confirmed in [plot_juggler](https://plotjuggler.io/)
+### View the estimates in PlotJuggler
 
-- To display in the plot juggler, you need to drag the result into the table, currently plot juggler cannot auto display the value
+Add `show_plot:=true` to the launch command below to open the [saved layout](config/plot_juggler_parameter_estimator.xml) in [PlotJuggler](https://plotjuggler.io/).
+
+When PlotJuggler asks whether to start streaming, choose **Yes** and confirm the selected ROS 2 topics. The plots update as the estimators publish their results.
 
 ## How to Run Parameter Estimator
 
