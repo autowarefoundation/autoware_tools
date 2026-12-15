@@ -34,7 +34,6 @@ if(BUILD_TESTING)
 
     ament_add_gtest(${test_name} ${filepath})
     target_link_libraries("${test_name}" deviation_estimator_lib)
-    ament_target_dependencies(${test_name} ${${PROJECT_NAME}_FOUND_BUILD_DEPENDS})
   endfunction()
 
   find_package(ament_cmake_gtest REQUIRED)
