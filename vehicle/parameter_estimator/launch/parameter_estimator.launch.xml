@@ -37,10 +37,5 @@
     <remap from="output/gear_ratio" to="/vehicle/status/gear_ratio"/>
     <remap from="output/wheel_base" to="/vehicle/status/wheel_base"/>
   </node>
-  <executable
-    if="$(var show_plot)"
-    cmd="ros2 run plotjuggler plotjuggler --buffer_size 100000 -n -l $(find-pkg-share parameter_estimator)/config/plot_juggler_parameter_estimator.xml"
-    output="screen"
-    shell="true"
-  />
+  <executable if="$(var show_plot)" cmd="plotjuggler4 -n -l $(find-pkg-share parameter_estimator)/config/plot_juggler_parameter_estimator.pj4.xml" output="screen" shell="true"/>
 </launch>
