@@ -111,13 +111,13 @@ class TimeDelayAnimator(Node):
         self.accel_data = CorrData("accel", self)
         self.brake_data = CorrData("brake", self)
         self.steer_data = CorrData("steer", self)
-        self.ani = animation.FuncAnimation(
-            self.fig, self.animationCallback, interval=200, blit=True
-        )
         min_max = [0, 1000]
         self.setPlotGraph(self.accel_plt, "accel", min_max, [0, 1])
         self.setPlotGraph(self.brake_plt, "brake", min_max, [0, 1])
         self.setPlotGraph(self.steer_plt, "steer", min_max, [-1, 1])
+        self.ani = animation.FuncAnimation(
+            self.fig, self.animationCallback, interval=200, blit=True
+        )
         return
 
     def setPlotGraph(self, plotter, name, min_max, range_list):
