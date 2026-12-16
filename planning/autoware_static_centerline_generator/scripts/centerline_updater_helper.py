@@ -29,6 +29,7 @@ from PyQt5.QtWidgets import QVBoxLayout
 from PyQt5.QtWidgets import QWidget
 from autoware_planning_msgs.msg import Trajectory
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import QoSDurabilityPolicy
 from rclpy.qos import QoSProfile
@@ -151,7 +152,7 @@ class CenterlineUpdaterHelper(Node):
             transient_local_qos,
         )
 
-        while self.widget.max_traj_end_index is None:
+        while rclpy.ok() and self.widget.max_traj_end_index is None:
             rclpy.spin_once(self, timeout_sec=0.01)
             time.sleep(0.1)
 
@@ -196,11 +197,18 @@ def main(args=None):
     app = QApplication(sys.argv)
 
     rclpy.init(args=args)
-    node = CenterlineUpdaterHelper()
-
-    while True:
-        app.processEvents()
-        rclpy.spin_once(node, timeout_sec=0.01)
+    node = None
+    try:
+        node = CenterlineUpdaterHelper()
+        while rclpy.ok():
+            app.processEvents()
+            rclpy.spin_once(node, timeout_sec=0.01)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        if node is not None:
+            node.destroy_node()
+        rclpy.try_shutdown()
 
 
 if __name__ == "__main__":
