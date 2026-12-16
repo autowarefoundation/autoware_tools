@@ -36,7 +36,7 @@
     output="screen"
   />
   <executable
-    cmd="ros2 run plotjuggler plotjuggler --buffer_size 100000 -n -l $(find-pkg-share time_delay_estimator)/config/plot_juggler_time_delay_estimator.xml"
+    cmd="plotjuggler4 -n -l $(find-pkg-share time_delay_estimator)/config/plot_juggler_time_delay_estimator.pj4.xml"
     output="screen"
     shell="true"
     if="$(eval &quot;'$(var is_showing_debug_graph)'=='true'&quot;)"

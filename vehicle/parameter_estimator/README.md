@@ -35,10 +35,6 @@ For users, the `EstimationResult.msg` output contains the following items:
 - _mean_absolute_error_: Mean absolute error of the estimated parameters
 - _stddev_absolute_error_: Standard Deviation of absolute error of the estimated parameters
 
-### These values can be confirmed in [plot_juggler](https://plotjuggler.io/)
-
-- To display in the plot juggler, you need to drag the result into the table, currently plot juggler cannot auto display the value
-
 ## How to Run Parameter Estimator
 
 Note: You need to build the Autoware beforehand.
@@ -46,7 +42,7 @@ Note: You need to build the Autoware beforehand.
 The following command will start the parameter estimation node.
 
 ```sh
-ros2 launch parameter_estimator parameter_estimator.launch.xml vehicle_model:=lexus
+ros2 launch parameter_estimator parameter_estimator.launch.xml vehicle_model:=sample_vehicle
 ```
 
 - The following arguments are using to select the estimator, default is true
@@ -57,7 +53,7 @@ ros2 launch parameter_estimator parameter_estimator.launch.xml vehicle_model:=le
 - Example, the following command will only launch gear ratio estimator
 
 ```sh
-ros2 launch parameter_estimator parameter_estimator.launch.xml vehicle_model:=lexus select_steer_offset_estimator:=false select_wheel_base_estimator:=false
+ros2 launch parameter_estimator parameter_estimator.launch.xml vehicle_model:=sample_vehicle select_steer_offset_estimator:=false select_wheel_base_estimator:=false
 ```
 
 If you want to launch with Rviz, use the following launch file. **Currently unavailable**
@@ -69,7 +65,13 @@ $ ros2 launch parameter_estimator parameter_estimator_with_simulation.launch.xml
 
 ### How to check the estimated parameters
 
-The necessary information is plotted in the plot_juggler, which displays the following information from top to bottom.
+To plot live results, install the [PlotJuggler 4.2.2 Debian package](https://github.com/PlotJuggler/PlotJuggler/blob/96b58eb16173d92b4a959553870b2a9cfc40b506/README.md#L129-L136) separately and make sure `plotjuggler4` is on your `PATH`. This package includes the ROS 2 subscriber. The estimator runs without PlotJuggler by default.
+
+```sh
+ros2 launch parameter_estimator parameter_estimator.launch.xml vehicle_model:=sample_vehicle show_plot:=true
+```
+
+The layout keeps up to 999 seconds of live data. It subscribes to the three output topics listed above. The columns show steering offset, wheelbase and gear ratio from left to right.
 
 - First row: Estimation results confirmation
 - Second row: error for estimation

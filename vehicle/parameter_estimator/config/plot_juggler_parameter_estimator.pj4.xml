@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<root binding="source" format="PlotJuggler" pj4_version="5">
+  <tabbed_widget name="main" parent="main_window">
+    <Tab tab_name="ParameterEstimator" containers="1">
+      <Container>
+        <DockSplitter sizes="0.5;0.5" count="2" orientation="-">
+          <DockSplitter sizes="0.333;0.334;0.333" count="3" orientation="|">
+            <DockArea name="...">
+              <plot mode="TimeSeries" style="Lines" title="Steering offset estimate">
+                <curve topic="/vehicle/status/steering_offset" field="result[0]" color="#d62728" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/steering_offset" field="result_mean[0]" color="#1ac938" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/steering_offset" field="result_stddev[0]" color="#ff7f0e" dataset_path="pj-stream://ros2"/>
+              </plot>
+            </DockArea>
+            <DockArea name="...">
+              <plot mode="TimeSeries" style="Lines" title="Wheelbase estimate">
+                <curve topic="/vehicle/status/wheel_base" field="result[0]" color="#1ac938" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/wheel_base" field="result_mean[0]" color="#ff7f0e" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/wheel_base" field="result_stddev[0]" color="#f14cc1" dataset_path="pj-stream://ros2"/>
+              </plot>
+            </DockArea>
+            <DockArea name="...">
+              <plot mode="TimeSeries" style="Lines" title="Gear ratio estimate">
+                <curve topic="/vehicle/status/gear_ratio" field="result[0]" color="#1f77b4" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/gear_ratio" field="result[1]" color="#d62728" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/gear_ratio" field="result[2]" color="#1ac938" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/gear_ratio" field="result_mean[0]" color="#ff7f0e" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/gear_ratio" field="result_mean[1]" color="#f14cc1" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/gear_ratio" field="result_mean[2]" color="#9467bd" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/gear_ratio" field="result_stddev[0]" color="#17becf" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/gear_ratio" field="result_stddev[1]" color="#bcbd22" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/gear_ratio" field="result_stddev[2]" color="#1f77b4" dataset_path="pj-stream://ros2"/>
+              </plot>
+            </DockArea>
+          </DockSplitter>
+          <DockSplitter sizes="0.333;0.334;0.333" count="3" orientation="|">
+            <DockArea name="...">
+              <plot mode="TimeSeries" style="Lines" title="Steering offset absolute error">
+                <curve topic="/vehicle/status/steering_offset" field="absolute_error[0]" color="#f14cc1" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/steering_offset" field="mean_absolute_error[0]" color="#9467bd" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/steering_offset" field="stddev_absolute_error[0]" color="#17becf" dataset_path="pj-stream://ros2"/>
+              </plot>
+            </DockArea>
+            <DockArea name="...">
+              <plot mode="TimeSeries" style="Lines" title="Wheelbase absolute error">
+                <curve topic="/vehicle/status/wheel_base" field="absolute_error[0]" color="#bcbd22" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/wheel_base" field="mean_absolute_error[0]" color="#1f77b4" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/wheel_base" field="stddev_absolute_error[0]" color="#d62728" dataset_path="pj-stream://ros2"/>
+              </plot>
+            </DockArea>
+            <DockArea name="...">
+              <plot mode="TimeSeries" style="Lines" title="Gear ratio absolute error">
+                <curve topic="/vehicle/status/gear_ratio" field="absolute_error[0]" color="#d62728" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/gear_ratio" field="mean_absolute_error[0]" color="#1ac938" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/gear_ratio" field="stddev_absolute_error[0]" color="#ff7f0e" dataset_path="pj-stream://ros2"/>
+              </plot>
+            </DockArea>
+          </DockSplitter>
+        </DockSplitter>
+      </Container>
+    </Tab>
+    <currentTabIndex index="0"/>
+  </tabbed_widget>
+  <left_panel_state sources_tab="stream" streaming_buffer="999" streaming_source="ROS 2 Topic Subscriber"/>
+  <previouslyLoaded_StreamingSources>
+    <streamInfo id="ros2" source_name="ROS 2 Topic Subscriber">
+      <plugin ID="ROS 2 Topic Subscriber" manifest_id="ros2-topic-subscriber">
+        {"selected_topics": [
+          {"name": "/vehicle/status/steering_offset", "type": "tier4_calibration_msgs/msg/EstimationResult"},
+          {"name": "/vehicle/status/wheel_base", "type": "tier4_calibration_msgs/msg/EstimationResult"},
+          {"name": "/vehicle/status/gear_ratio", "type": "tier4_calibration_msgs/msg/EstimationResult"}
+        ]}
+      </plugin>
+      <dataset source_name="ROS 2 Topic Subscriber" source_index="0"/>
+    </streamInfo>
+  </previouslyLoaded_StreamingSources>
+</root>
