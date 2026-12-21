@@ -42,12 +42,22 @@ Note: You need to build the Autoware beforehand.
 The following command will start the delay estimation node.
 
 ```bash
-ros2 launch time_delay_estimator time_delay_estimator.launch.xml is_showing_debug_graph:=true
+ros2 launch time_delay_estimator time_delay_estimator.launch.xml
 ```
 
 <p align="center">
 <img src="./media/time_delay_estimator.gif" width="1280">
 </p>
+
+### Plot PACMod delays
+
+To plot live PACMod results, install the [PlotJuggler 4.2.2 Debian package](https://github.com/PlotJuggler/PlotJuggler/blob/96b58eb16173d92b4a959553870b2a9cfc40b506/README.md#L129-L136) separately and make sure `plotjuggler4` is on your `PATH`. This package includes the ROS 2 subscriber. The estimator runs without PlotJuggler by default.
+
+```sh
+ros2 launch time_delay_estimator pacmod_time_delay_estimator.launch.xml is_showing_debug_graph:=true
+```
+
+The layout keeps up to 999 seconds of live data. It subscribes to `/vehicle/status/accel_cmd_delay`, `/vehicle/status/brake_cmd_delay` and `/vehicle/status/steer_cmd_delay`. It shows the delay, mean, standard deviation and correlation peak for each command.
 
 ### Change the estimator type
 
@@ -57,7 +67,7 @@ You can decide the estimator_type with the following parameters
 - "ls" : Least Squared
 - "ls2" : Least Squared Second
 
-Note: Only "cc" Cross Correlation will display the debug graph
+For PACMod, only `cc` starts the separate correlation visualizer when `is_showing_debug_graph` is true.
 
 ### How to check the estimated delay
 

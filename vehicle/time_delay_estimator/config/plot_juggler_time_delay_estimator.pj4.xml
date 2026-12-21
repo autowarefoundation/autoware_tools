@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<root binding="source" format="PlotJuggler" pj4_version="5">
+  <tabbed_widget name="main" parent="main_window">
+    <Tab tab_name="TimeDelayEstimator" containers="1">
+      <Container>
+        <DockSplitter sizes="0.5;0.5" count="2" orientation="-">
+          <DockSplitter sizes="0.333;0.334;0.333" count="3" orientation="|">
+            <DockArea name="...">
+              <plot mode="TimeSeries" style="Lines" title="Accelerator delay (s)">
+                <curve topic="/vehicle/status/accel_cmd_delay" field="time_delay" color="#1f77b4" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/accel_cmd_delay" field="mean" color="#d62728" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/accel_cmd_delay" field="stddev" color="#1ac938" dataset_path="pj-stream://ros2"/>
+              </plot>
+            </DockArea>
+            <DockArea name="...">
+              <plot mode="TimeSeries" style="Lines" title="Brake delay (s)">
+                <curve topic="/vehicle/status/brake_cmd_delay" field="time_delay" color="#1f77b4" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/brake_cmd_delay" field="mean" color="#d62728" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/brake_cmd_delay" field="stddev" color="#1ac938" dataset_path="pj-stream://ros2"/>
+              </plot>
+            </DockArea>
+            <DockArea name="...">
+              <plot mode="TimeSeries" style="Lines" title="Steering delay (s)">
+                <curve topic="/vehicle/status/steer_cmd_delay" field="time_delay" color="#1f77b4" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/steer_cmd_delay" field="mean" color="#d62728" dataset_path="pj-stream://ros2"/>
+                <curve topic="/vehicle/status/steer_cmd_delay" field="stddev" color="#1ac938" dataset_path="pj-stream://ros2"/>
+              </plot>
+            </DockArea>
+          </DockSplitter>
+          <DockSplitter sizes="0.333;0.334;0.333" count="3" orientation="|">
+            <DockArea name="...">
+              <plot mode="TimeSeries" style="Lines" title="Accelerator peak correlation">
+                <curve topic="/vehicle/status/accel_cmd_delay" field="correlation_peak" color="#1f77b4" dataset_path="pj-stream://ros2"/>
+              </plot>
+            </DockArea>
+            <DockArea name="...">
+              <plot mode="TimeSeries" style="Lines" title="Brake peak correlation">
+                <curve topic="/vehicle/status/brake_cmd_delay" field="correlation_peak" color="#1f77b4" dataset_path="pj-stream://ros2"/>
+              </plot>
+            </DockArea>
+            <DockArea name="...">
+              <plot mode="TimeSeries" style="Lines" title="Steering peak correlation">
+                <curve topic="/vehicle/status/steer_cmd_delay" field="correlation_peak" color="#1f77b4" dataset_path="pj-stream://ros2"/>
+              </plot>
+            </DockArea>
+          </DockSplitter>
+        </DockSplitter>
+      </Container>
+    </Tab>
+    <currentTabIndex index="0"/>
+  </tabbed_widget>
+  <left_panel_state sources_tab="stream" streaming_buffer="999" streaming_source="ROS 2 Topic Subscriber"/>
+  <previouslyLoaded_StreamingSources>
+    <streamInfo id="ros2" source_name="ROS 2 Topic Subscriber">
+      <plugin ID="ROS 2 Topic Subscriber" manifest_id="ros2-topic-subscriber">
+        {"selected_topics": [
+          {"name": "/vehicle/status/accel_cmd_delay", "type": "tier4_calibration_msgs/msg/TimeDelay"},
+          {"name": "/vehicle/status/brake_cmd_delay", "type": "tier4_calibration_msgs/msg/TimeDelay"},
+          {"name": "/vehicle/status/steer_cmd_delay", "type": "tier4_calibration_msgs/msg/TimeDelay"}
+        ]}
+      </plugin>
+      <dataset source_name="ROS 2 Topic Subscriber" source_index="0"/>
+    </streamInfo>
+  </previouslyLoaded_StreamingSources>
+</root>
