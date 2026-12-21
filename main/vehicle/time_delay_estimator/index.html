@@ -5090,6 +5090,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#plot-pacmod-delays" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plot PACMod delays
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#change-the-estimator-type" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5232,12 +5243,17 @@
 <h2 id="how-to-run-time-delay-estimator">How to Run Time Delay Estimator<a class="headerlink" href="#how-to-run-time-delay-estimator" title="Permanent link">#</a></h2>
 <p>Note: You need to build the Autoware beforehand.</p>
 <p>The following command will start the delay estimation node.</p>
-<div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>launch<span class="w"> </span>time_delay_estimator<span class="w"> </span>time_delay_estimator.launch.xml<span class="w"> </span>is_showing_debug_graph:<span class="o">=</span><span class="nb">true</span>
+<div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>launch<span class="w"> </span>time_delay_estimator<span class="w"> </span>time_delay_estimator.launch.xml
 </code></pre></div>
 <p align="center">
 <img src="./media/time_delay_estimator.gif" width="1280">
 </p>
 
+<h3 id="plot-pacmod-delays">Plot PACMod delays<a class="headerlink" href="#plot-pacmod-delays" title="Permanent link">#</a></h3>
+<p>To plot live PACMod results, install the <a href="https://github.com/PlotJuggler/PlotJuggler/blob/96b58eb16173d92b4a959553870b2a9cfc40b506/README.md#L129-L136">PlotJuggler 4.2.2 Debian package</a> separately and make sure <code>plotjuggler4</code> is on your <code>PATH</code>. This package includes the ROS 2 subscriber. The estimator runs without PlotJuggler by default.</p>
+<div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>launch<span class="w"> </span>time_delay_estimator<span class="w"> </span>pacmod_time_delay_estimator.launch.xml<span class="w"> </span>is_showing_debug_graph:<span class="o">=</span><span class="nb">true</span>
+</code></pre></div>
+<p>The layout keeps up to 999 seconds of live data. It subscribes to <code>/vehicle/status/accel_cmd_delay</code>, <code>/vehicle/status/brake_cmd_delay</code> and <code>/vehicle/status/steer_cmd_delay</code>. It shows the delay, mean, standard deviation and correlation peak for each command.</p>
 <h3 id="change-the-estimator-type">Change the estimator type<a class="headerlink" href="#change-the-estimator-type" title="Permanent link">#</a></h3>
 <p>You can decide the estimator_type with the following parameters</p>
 <ul>
@@ -5245,7 +5261,7 @@
 <li>"ls" : Least Squared</li>
 <li>"ls2" : Least Squared Second</li>
 </ul>
-<p>Note: Only "cc" Cross Correlation will display the debug graph</p>
+<p>For PACMod, only <code>cc</code> starts the separate correlation visualizer when <code>is_showing_debug_graph</code> is true.</p>
 <h3 id="how-to-check-the-estimated-delay">How to check the estimated delay<a class="headerlink" href="#how-to-check-the-estimated-delay" title="Permanent link">#</a></h3>
 <p>The necessary information is plotted in the rqt_multiplot, which displays the following information from top to bottom.</p>
 <ul>

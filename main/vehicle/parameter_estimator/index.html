@@ -5102,17 +5102,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#these-values-can-be-confirmed-in-plot_juggler" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        These values can be confirmed in plot_juggler
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -5226,14 +5215,10 @@
 <li><em>mean_absolute_error</em>: Mean absolute error of the estimated parameters</li>
 <li><em>stddev_absolute_error</em>: Standard Deviation of absolute error of the estimated parameters</li>
 </ul>
-<h3 id="these-values-can-be-confirmed-in-plot_juggler">These values can be confirmed in <a href="https://plotjuggler.io/">plot_juggler</a><a class="headerlink" href="#these-values-can-be-confirmed-in-plot_juggler" title="Permanent link">#</a></h3>
-<ul>
-<li>To display in the plot juggler, you need to drag the result into the table, currently plot juggler cannot auto display the value</li>
-</ul>
 <h2 id="how-to-run-parameter-estimator">How to Run Parameter Estimator<a class="headerlink" href="#how-to-run-parameter-estimator" title="Permanent link">#</a></h2>
 <p>Note: You need to build the Autoware beforehand.</p>
 <p>The following command will start the parameter estimation node.</p>
-<div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>launch<span class="w"> </span>parameter_estimator<span class="w"> </span>parameter_estimator.launch.xml<span class="w"> </span>vehicle_model:<span class="o">=</span>lexus
+<div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>launch<span class="w"> </span>parameter_estimator<span class="w"> </span>parameter_estimator.launch.xml<span class="w"> </span>vehicle_model:<span class="o">=</span>sample_vehicle
 </code></pre></div>
 <ul>
 <li>The following arguments are using to select the estimator, default is true<ul>
@@ -5245,14 +5230,17 @@
 <li>To deselect the specific estimator, you need to set estimator to false</li>
 <li>Example, the following command will only launch gear ratio estimator</li>
 </ul>
-<div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>launch<span class="w"> </span>parameter_estimator<span class="w"> </span>parameter_estimator.launch.xml<span class="w"> </span>vehicle_model:<span class="o">=</span>lexus<span class="w"> </span>select_steer_offset_estimator:<span class="o">=</span><span class="nb">false</span><span class="w"> </span>select_wheel_base_estimator:<span class="o">=</span><span class="nb">false</span>
+<div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>launch<span class="w"> </span>parameter_estimator<span class="w"> </span>parameter_estimator.launch.xml<span class="w"> </span>vehicle_model:<span class="o">=</span>sample_vehicle<span class="w"> </span>select_steer_offset_estimator:<span class="o">=</span><span class="nb">false</span><span class="w"> </span>select_wheel_base_estimator:<span class="o">=</span><span class="nb">false</span>
 </code></pre></div>
 <p>If you want to launch with Rviz, use the following launch file. <strong>Currently unavailable</strong></p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Launch parameter Estimator with the Autoware</span>
 $<span class="w"> </span>ros2<span class="w"> </span>launch<span class="w"> </span>parameter_estimator<span class="w"> </span>parameter_estimator_with_simulation.launch.xml<span class="w"> </span>map_path:<span class="o">=</span>.../kashiwanoha2/<span class="w"> </span>vehicle_model:<span class="o">=</span>jpntaxi<span class="w"> </span>sensor_model:<span class="o">=</span>aip_xx1<span class="w"> </span>rviz:<span class="o">=</span><span class="nb">true</span>
 </code></pre></div>
 <h3 id="how-to-check-the-estimated-parameters">How to check the estimated parameters<a class="headerlink" href="#how-to-check-the-estimated-parameters" title="Permanent link">#</a></h3>
-<p>The necessary information is plotted in the plot_juggler, which displays the following information from top to bottom.</p>
+<p>To plot live results, install the <a href="https://github.com/PlotJuggler/PlotJuggler/blob/96b58eb16173d92b4a959553870b2a9cfc40b506/README.md#L129-L136">PlotJuggler 4.2.2 Debian package</a> separately and make sure <code>plotjuggler4</code> is on your <code>PATH</code>. This package includes the ROS 2 subscriber. The estimator runs without PlotJuggler by default.</p>
+<div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>launch<span class="w"> </span>parameter_estimator<span class="w"> </span>parameter_estimator.launch.xml<span class="w"> </span>vehicle_model:<span class="o">=</span>sample_vehicle<span class="w"> </span>show_plot:<span class="o">=</span><span class="nb">true</span>
+</code></pre></div>
+<p>The layout keeps up to 999 seconds of live data. It subscribes to the three output topics listed above. The columns show steering offset, wheelbase and gear ratio from left to right.</p>
 <ul>
 <li>First row: Estimation results confirmation</li>
 <li>Second row: error for estimation</li>
