@@ -15,11 +15,11 @@
 
   <depend>autoware_utils_system</depend>
   <depend>diagnostic_msgs</depend>
-  <depend>libqt5-charts-dev</depend>
   <depend>libqtcore</depend>
   <depend>libqtgui</depend>
   <depend>libqtwidgets</depend>
   <depend>qt-base-dev</depend>
+  <depend>qt-charts-dev</depend>
   <depend>rclcpp</depend>
   <depend>rviz_common</depend>
   <depend>yaml-cpp</depend>
