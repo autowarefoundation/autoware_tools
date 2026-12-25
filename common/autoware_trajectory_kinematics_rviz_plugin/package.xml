@@ -12,8 +12,8 @@
 
   <depend>autoware_internal_planning_msgs</depend>
   <depend>autoware_planning_msgs</depend>
-  <depend>libqt5-charts-dev</depend>
   <depend>pluginlib</depend>
+  <depend>qt-charts-dev</depend>
   <depend>rclcpp</depend>
   <depend>rviz_common</depend>
 
