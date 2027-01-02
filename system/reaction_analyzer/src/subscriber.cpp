@@ -32,9 +32,10 @@ std::unique_ptr<message_filters::Subscriber<MessageT>> make_subscriber(
   const rclcpp::SubscriptionOptions & options)
 {
   using SubscriberT = message_filters::Subscriber<MessageT>;
-  if constexpr (std::is_constructible_v<
-                  SubscriberT, rclcpp::Node *, const std::string &, const rclcpp::QoS &,
-                  const rclcpp::SubscriptionOptions &>) {
+  if constexpr (
+    std::is_constructible_v<
+      SubscriberT, rclcpp::Node *, const std::string &, const rclcpp::QoS &,
+      const rclcpp::SubscriptionOptions &>) {
     return std::make_unique<SubscriberT>(node, topic, qos, options);
   } else {
     return std::make_unique<SubscriberT>(node, topic, qos.get_rmw_qos_profile(), options);
